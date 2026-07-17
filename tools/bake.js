@@ -51,7 +51,23 @@ for (const el of raw.elements) {
   }
 }
 
-const out = { origin: { lat: LAT0, lon: LON0 }, roads, buildings };
+// green spaces + street trees (optional second extract)
+const greens = [];
+const trees = [];
+try {
+  const g = JSON.parse(fs.readFileSync(__dirname + '/../data/osm_green.json', 'utf8'));
+  for (const el of g.elements) {
+    if (el.type === 'way' && el.geometry && el.geometry.length >= 4) {
+      const p = el.geometry.map(q => toXZ(q.lat, q.lon));
+      if (p.length > 1 && p[0][0] === p[p.length - 1][0] && p[0][1] === p[p.length - 1][1]) p.pop();
+      greens.push({ n: (el.tags && el.tags.name) || '', p });
+    } else if (el.type === 'node') {
+      trees.push(toXZ(el.lat, el.lon));
+    }
+  }
+} catch (e) { /* no green extract present */ }
+
+const out = { origin: { lat: LAT0, lon: LON0 }, roads, buildings, greens, trees };
 fs.writeFileSync(__dirname + '/../data/london.json', JSON.stringify(out));
 console.log(`baked: ${roads.length} roads (${roads.filter(r => r.c).length} drivable), ${buildings.length} buildings`);
 const named = [...new Set(roads.map(r => r.n).filter(Boolean))];

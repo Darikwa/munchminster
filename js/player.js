@@ -133,23 +133,31 @@ export class Player {
     if (input.r) { ix -= Math.cos(camYaw); iz += Math.sin(camYaw); }
     const mag = Math.hypot(ix, iz);
     if (mag > 0) { ix /= mag; iz /= mag; }
-    const wantSpeed = mag > 0 ? (input.sprint ? 8.2 : 4.2) * (this.stumble > 0 ? 0.45 : 1) : 0;
+    // two honest gaits: a human walking pace, and a proper sprint you have to
+    // wind up into — the difference is meant to be felt, not implied
+    const WALK = 3.0, SPRINT = 9.8;
+    const wantSpeed = mag > 0 ? (input.sprint ? SPRINT : WALK) * (this.stumble > 0 ? 0.4 : 1) : 0;
 
     if (this.state === 'climb') {
       this._updateClimb(dt, input, ix, iz);
     } else {
-      // smooth accel / decel — weight
-      const accel = wantSpeed > this.speed ? 14 : 18;
-      this.speed += Math.sign(wantSpeed - this.speed) * accel * dt;
-      this.speed = Math.max(0, Math.min(this.speed, Math.max(wantSpeed, 0)));
+      // exponential approach: quick to walking pace, a gathering ~0.8s build
+      // to full sprint, firm two-step stop
+      let k;
+      if (wantSpeed > this.speed) k = this.speed < WALK + 0.5 ? 9 : 3.6;
+      else k = 7.5;
+      this.speed += (wantSpeed - this.speed) * Math.min(1, k * dt);
+      if (Math.abs(wantSpeed - this.speed) < 0.02) this.speed = wantSpeed;
       if (mag > 0) {
         const target = Math.atan2(ix, iz);
         let d = target - this.heading;
         while (d > Math.PI) d -= 2 * Math.PI;
         while (d < -Math.PI) d += 2 * Math.PI;
-        const turn = Math.min(Math.abs(d), dt * 10) * Math.sign(d);
+        // sprinting carves wider turns — you cannot pivot at 10 m/s
+        const turnRate = THREE.MathUtils.lerp(11, 4.5, THREE.MathUtils.clamp((this.speed - WALK) / (SPRINT - WALK), 0, 1));
+        const turn = Math.min(Math.abs(d), dt * turnRate) * Math.sign(d);
         this.heading += turn;
-        this.lean += (THREE.MathUtils.clamp(d * this.speed * 0.045, -0.25, 0.25) - this.lean) * Math.min(1, dt * 6);
+        this.lean += (THREE.MathUtils.clamp(d * this.speed * 0.05, -0.3, 0.3) - this.lean) * Math.min(1, dt * 6);
       } else {
         this.lean *= Math.max(0, 1 - dt * 6);
       }
@@ -223,8 +231,11 @@ export class Player {
       if (this.roofBi >= 0) this.groundY = w.buildings[this.roofBi].h;
     }
 
-    // walk phase driven by distance, so feet plant believably
-    this.phase += this.speed * dt * (this.speed > 5 ? 1.35 : 1.7);
+    // gait phase driven by distance travelled, so feet plant believably;
+    // sprint strides are much longer, so cadence-per-metre drops
+    const runBlend = THREE.MathUtils.clamp((this.speed - 3.0) / 6.8, 0, 1);
+    this.phase += this.speed * dt * THREE.MathUtils.lerp(1.85, 1.05, runBlend);
+    this.runBlend = runBlend;
 
     this._pose(dt);
     this.root.position.copy(this.pos);
@@ -270,8 +281,8 @@ export class Player {
     const t = performance.now() / 1000;
     const ph = this.phase;
     const spd = this.speed;
-    const run = THREE.MathUtils.clamp((spd - 3.5) / 4.5, 0, 1);
-    const walk = THREE.MathUtils.clamp(spd / 4, 0, 1);
+    const run = this.runBlend || 0;
+    const walk = THREE.MathUtils.clamp(spd / 3, 0, 1);
 
     if (this.state === 'climb') {
       // alternating reach, knees driving
@@ -316,30 +327,36 @@ export class Player {
       return;
     }
 
-    // gait: stride amplitude grows with speed, arms counter-swing
-    const stride = 0.55 * walk + 0.5 * run;
+    // two distinct gaits blended by run factor:
+    // walk — upright, relaxed arms, short strides, gentle bob
+    // sprint — deep forward lean, pumping bent arms, high knees, long strides
+    const stride = THREE.MathUtils.lerp(0.42 * walk, 1.02, run);
     const sL = Math.sin(ph), sR = Math.sin(ph + Math.PI);
     this.legL.hip.rotation.x = sL * stride;
     this.legR.hip.rotation.x = sR * stride;
-    // knee flexes on the swing-through, near-straight at plant
-    this.legL.knee.rotation.x = Math.max(0.05, -Math.cos(ph)) * (0.8 + run * 0.9) * walk;
-    this.legR.knee.rotation.x = Math.max(0.05, Math.cos(ph)) * (0.8 + run * 0.9) * walk;
-    // arms opposite to legs, elbows charged when running
-    this.armL.shoulder.rotation.x = sR * (0.4 * walk + 0.55 * run);
-    this.armR.shoulder.rotation.x = sL * (0.4 * walk + 0.55 * run);
-    this.armL.shoulder.rotation.z = 0.08; this.armR.shoulder.rotation.z = -0.08;
-    this.armL.elbow.rotation.x = -0.25 - run * 0.85 - Math.max(0, sR) * 0.3 * walk;
-    this.armR.elbow.rotation.x = -0.25 - run * 0.85 - Math.max(0, sL) * 0.3 * walk;
-    // vertical bob: two footfalls per cycle; hips dip at each plant
-    const bob = Math.abs(Math.cos(ph)) * (0.045 + run * 0.05);
-    this.pelvis.position.y = 0.96 - (0.045 + run * 0.05) + bob + run * 0.02;
+    // knee flexes on the swing-through, near-straight at plant; high heels at sprint
+    const kneeAmp = THREE.MathUtils.lerp(0.75, 1.7, run) * walk;
+    this.legL.knee.rotation.x = Math.max(0.05, -Math.cos(ph)) * kneeAmp;
+    this.legR.knee.rotation.x = Math.max(0.05, Math.cos(ph)) * kneeAmp;
+    // arms counter-swing; walking arms hang, sprint arms pump from the shoulder
+    const armAmp = THREE.MathUtils.lerp(0.3 * walk, 0.9, run);
+    this.armL.shoulder.rotation.x = sR * armAmp;
+    this.armR.shoulder.rotation.x = sL * armAmp;
+    this.armL.shoulder.rotation.z = 0.08 + run * 0.06; this.armR.shoulder.rotation.z = -0.08 - run * 0.06;
+    const elbowBase = THREE.MathUtils.lerp(-0.22, -1.5, run);
+    this.armL.elbow.rotation.x = elbowBase - Math.max(0, sR) * 0.25 * walk * (1 - run);
+    this.armR.elbow.rotation.x = elbowBase - Math.max(0, sL) * 0.25 * walk * (1 - run);
+    // vertical bob: two footfalls per cycle; sprint bounces, walk barely dips
+    const bobAmp = THREE.MathUtils.lerp(0.035, 0.095, run);
+    const bob = Math.abs(Math.cos(ph)) * bobAmp;
+    this.pelvis.position.y = 0.96 - bobAmp + bob + run * 0.03;
     // pelvis counter-rotation + torso twist — the human signature
-    this.pelvis.rotation.y = Math.sin(ph) * 0.1 * walk;
-    this.torso.rotation.y = -Math.sin(ph) * 0.16 * walk;
-    this.torso.rotation.x = 0.06 * walk + 0.22 * run + (this.stumble > 0 ? 0.3 : 0);
-    // head stays level, looks ahead
+    this.pelvis.rotation.y = Math.sin(ph) * THREE.MathUtils.lerp(0.09, 0.17, run) * walk;
+    this.torso.rotation.y = -Math.sin(ph) * THREE.MathUtils.lerp(0.14, 0.26, run) * walk;
+    this.torso.rotation.x = THREE.MathUtils.lerp(0.04 * walk, 0.34, run) + (this.stumble > 0 ? 0.3 : 0);
+    // head stays level, eyes on where you're going
     this.neck.rotation.y = Math.sin(ph) * 0.06 * walk;
-    this.neck.rotation.x = -0.04 - run * 0.1;
+    this.neck.rotation.x = -0.04 - run * 0.16;
     this.chest.scale.set(1, 1, 1);
   }
 }

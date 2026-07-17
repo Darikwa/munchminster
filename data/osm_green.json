@@ -1,0 +1,857 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-06-12T12:14:17Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 383979072,
+  "lat": 51.5156526,
+  "lon": -0.1380248,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333455,
+  "lat": 51.5114162,
+  "lon": -0.1372978,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333464,
+  "lat": 51.5114907,
+  "lon": -0.1373806,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333468,
+  "lat": 51.5115823,
+  "lon": -0.1374818,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333473,
+  "lat": 51.5116511,
+  "lon": -0.1375463,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333477,
+  "lat": 51.5116740,
+  "lon": -0.1368377,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333479,
+  "lat": 51.5117026,
+  "lon": -0.1369297,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333481,
+  "lat": 51.5117141,
+  "lon": -0.1376015,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333487,
+  "lat": 51.5117885,
+  "lon": -0.1369297,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333488,
+  "lat": 51.5118114,
+  "lon": -0.1370401,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333491,
+  "lat": 51.5119050,
+  "lon": -0.1337150,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333493,
+  "lat": 51.5118916,
+  "lon": -0.1371137,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333511,
+  "lat": 51.5121035,
+  "lon": -0.1325401,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333514,
+  "lat": 51.5121264,
+  "lon": -0.1323469,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333515,
+  "lat": 51.5121608,
+  "lon": -0.1326230,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333521,
+  "lat": 51.5122753,
+  "lon": -0.1327150,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333523,
+  "lat": 51.5122868,
+  "lon": -0.1319696,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333524,
+  "lat": 51.5123097,
+  "lon": -0.1319144,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333527,
+  "lat": 51.5123498,
+  "lon": -0.1327702,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333529,
+  "lat": 51.5123956,
+  "lon": -0.1327058,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333532,
+  "lat": 51.5124299,
+  "lon": -0.1326138,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333535,
+  "lat": 51.5124700,
+  "lon": -0.1325217,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333538,
+  "lat": 51.5125100,
+  "lon": -0.1324196,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333576,
+  "lat": 51.5130290,
+  "lon": -0.1341196,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333679,
+  "lat": 51.5149238,
+  "lon": -0.1323265,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333681,
+  "lat": 51.5149550,
+  "lon": -0.1322047,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333687,
+  "lat": 51.5149880,
+  "lon": -0.1320790,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333690,
+  "lat": 51.5141389,
+  "lon": -0.1339099,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333693,
+  "lat": 51.5150204,
+  "lon": -0.1324728,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333695,
+  "lat": 51.5151033,
+  "lon": -0.1316627,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333708,
+  "lat": 51.5151580,
+  "lon": -0.1316641,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333709,
+  "lat": 51.5151580,
+  "lon": -0.1324584,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333713,
+  "lat": 51.5151837,
+  "lon": -0.1317054,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333714,
+  "lat": 51.5151837,
+  "lon": -0.1319633,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333716,
+  "lat": 51.5152093,
+  "lon": -0.1320045,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333719,
+  "lat": 51.5152350,
+  "lon": -0.1324893,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333720,
+  "lat": 51.5152482,
+  "lon": -0.1326363,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333728,
+  "lat": 51.5152735,
+  "lon": -0.1320045,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333729,
+  "lat": 51.5152864,
+  "lon": -0.1317054,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333731,
+  "lat": 51.5152992,
+  "lon": -0.1318911,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333834,
+  "lat": 51.5153579,
+  "lon": -0.1325681,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333836,
+  "lat": 51.5153891,
+  "lon": -0.1321489,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333839,
+  "lat": 51.5154276,
+  "lon": -0.1328091,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333840,
+  "lat": 51.5154404,
+  "lon": -0.1326440,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333841,
+  "lat": 51.5154533,
+  "lon": -0.1319220,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333846,
+  "lat": 51.5154809,
+  "lon": -0.1318575,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333847,
+  "lat": 51.5154982,
+  "lon": -0.1325306,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333849,
+  "lat": 51.5155367,
+  "lon": -0.1320251,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333853,
+  "lat": 51.5155905,
+  "lon": -0.1319593,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333854,
+  "lat": 51.5155820,
+  "lon": -0.1322059,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3079333855,
+  "lat": 51.5156372,
+  "lon": -0.1319807,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 3558229476,
+  "lat": 51.5126557,
+  "lon": -0.1319103,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4702602972,
+  "lat": 51.5149275,
+  "lon": -0.1365990,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4702603689,
+  "lat": 51.5151316,
+  "lon": -0.1363260,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4702603690,
+  "lat": 51.5150690,
+  "lon": -0.1365406,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4702603691,
+  "lat": 51.5150081,
+  "lon": -0.1367457,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4702603697,
+  "lat": 51.5149088,
+  "lon": -0.1371095,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4709189323,
+  "lat": 51.5140622,
+  "lon": -0.1358835,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4721393011,
+  "lat": 51.5137446,
+  "lon": -0.1354957,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4721393012,
+  "lat": 51.5137592,
+  "lon": -0.1354414,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4721393013,
+  "lat": 51.5137863,
+  "lon": -0.1353429,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4721393014,
+  "lat": 51.5136433,
+  "lon": -0.1355121,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4731045416,
+  "lat": 51.5129475,
+  "lon": -0.1353959,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4731045417,
+  "lat": 51.5128515,
+  "lon": -0.1353181,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9178070099,
+  "lat": 51.5118856,
+  "lon": -0.1312757,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9178070100,
+  "lat": 51.5119111,
+  "lon": -0.1312090,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9178075319,
+  "lat": 51.5117581,
+  "lon": -0.1310869,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9178895488,
+  "lat": 51.5117360,
+  "lon": -0.1311419,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 13005209753,
+  "lat": 51.5153351,
+  "lon": -0.1391065,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 13005215355,
+  "lat": 51.5153553,
+  "lon": -0.1391234,
+  "tags": {
+    "leaf_cycle": "deciduous",
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "way",
+  "id": 4256229,
+  "bounds": {
+    "minlat": 51.5113784,
+    "minlon": -0.1376276,
+    "maxlat": 51.5119315,
+    "maxlon": -0.1367383
+  },
+  "nodes": [
+    25502320,
+    12750024473,
+    25502321,
+    12750024470,
+    25502322,
+    12750024471,
+    25502324,
+    12750024409,
+    25502320
+  ],
+  "geometry": [
+    { "lat": 51.5117079, "lon": -0.1376276 },
+    { "lat": 51.5118206, "lon": -0.1373598 },
+    { "lat": 51.5119315, "lon": -0.1370965 },
+    { "lat": 51.5117663, "lon": -0.1369169 },
+    { "lat": 51.5116020, "lon": -0.1367383 },
+    { "lat": 51.5114892, "lon": -0.1370060 },
+    { "lat": 51.5113784, "lon": -0.1372693 },
+    { "lat": 51.5115431, "lon": -0.1374485 },
+    { "lat": 51.5117079, "lon": -0.1376276 }
+  ],
+  "tags": {
+    "leisure": "park",
+    "name": "Golden Square",
+    "operator": "Westminster City Council",
+    "wikidata": "Q5579811",
+    "wikipedia": "en:Golden Square"
+  }
+},
+{
+  "type": "way",
+  "id": 40879988,
+  "bounds": {
+    "minlat": 51.5120265,
+    "minlon": -0.1328944,
+    "maxlat": 51.5125372,
+    "maxlon": -0.1320889
+  },
+  "nodes": [
+    497457755,
+    497457756,
+    497457757,
+    497457758,
+    497457759,
+    497457760,
+    497457761,
+    497457762,
+    12015836290,
+    497457755
+  ],
+  "geometry": [
+    { "lat": 51.5123567, "lon": -0.1328944 },
+    { "lat": 51.5125372, "lon": -0.1324245 },
+    { "lat": 51.5123971, "lon": -0.1322878 },
+    { "lat": 51.5123630, "lon": -0.1323738 },
+    { "lat": 51.5123040, "lon": -0.1323194 },
+    { "lat": 51.5123409, "lon": -0.1322157 },
+    { "lat": 51.5122111, "lon": -0.1320889 },
+    { "lat": 51.5120265, "lon": -0.1325326 },
+    { "lat": 51.5121750, "lon": -0.1326953 },
+    { "lat": 51.5123567, "lon": -0.1328944 }
+  ],
+  "tags": {
+    "dog": "leashed",
+    "leisure": "park",
+    "name": "St Anne's Churchyard",
+    "opening_hours": "week 1-13 Mo-Su 10:00-16:00; week 14-43 10:00-18:00; week 44-52 10:00-16:00",
+    "website": "https://www.westminster.gov.uk/westminster-parks-and-open-spaces/st-annes-churchyard",
+    "wheelchair": "no",
+    "wikidata": "Q18748717",
+    "wikipedia": "en:St Anne's Churchyard"
+  }
+},
+{
+  "type": "way",
+  "id": 368199014,
+  "bounds": {
+    "minlat": 51.5148983,
+    "minlon": -0.1328195,
+    "maxlat": 51.5156857,
+    "maxlon": -0.1316026
+  },
+  "nodes": [
+    12674404547,
+    12674404548,
+    12674404549,
+    12674404550,
+    12674404551,
+    12674404552,
+    3720557679,
+    3720557691,
+    3720557669,
+    12674404557,
+    12674404556,
+    12674404555,
+    12674404554,
+    12674404553,
+    3720557674,
+    3720557688,
+    3720557683,
+    12674404542,
+    12674404543,
+    12674404544,
+    12674404545,
+    12674404546,
+    3720557664,
+    3720557690,
+    12674404540,
+    12674404541,
+    12674404539,
+    12674404538,
+    12674404537,
+    3720557671,
+    3720557651,
+    12674404547
+  ],
+  "geometry": [
+    { "lat": 51.5156808, "lon": -0.1320662 },
+    { "lat": 51.5156841, "lon": -0.1320514 },
+    { "lat": 51.5156857, "lon": -0.1320322 },
+    { "lat": 51.5156842, "lon": -0.1320140 },
+    { "lat": 51.5156790, "lon": -0.1319930 },
+    { "lat": 51.5156721, "lon": -0.1319765 },
+    { "lat": 51.5156630, "lon": -0.1319617 },
+    { "lat": 51.5154072, "lon": -0.1317825 },
+    { "lat": 51.5151525, "lon": -0.1316041 },
+    { "lat": 51.5151430, "lon": -0.1316026 },
+    { "lat": 51.5151349, "lon": -0.1316035 },
+    { "lat": 51.5151246, "lon": -0.1316096 },
+    { "lat": 51.5151155, "lon": -0.1316189 },
+    { "lat": 51.5151045, "lon": -0.1316364 },
+    { "lat": 51.5150991, "lon": -0.1316463 },
+    { "lat": 51.5150077, "lon": -0.1319836 },
+    { "lat": 51.5148998, "lon": -0.1323804 },
+    { "lat": 51.5148983, "lon": -0.1323937 },
+    { "lat": 51.5148993, "lon": -0.1324105 },
+    { "lat": 51.5149010, "lon": -0.1324249 },
+    { "lat": 51.5149054, "lon": -0.1324392 },
+    { "lat": 51.5149107, "lon": -0.1324494 },
+    { "lat": 51.5149184, "lon": -0.1324598 },
+    { "lat": 51.5151712, "lon": -0.1326386 },
+    { "lat": 51.5154263, "lon": -0.1328163 },
+    { "lat": 51.5154385, "lon": -0.1328195 },
+    { "lat": 51.5154509, "lon": -0.1328186 },
+    { "lat": 51.5154613, "lon": -0.1328130 },
+    { "lat": 51.5154763, "lon": -0.1327972 },
+    { "lat": 51.5154848, "lon": -0.1327806 },
+    { "lat": 51.5155848, "lon": -0.1324159 },
+    { "lat": 51.5156808, "lon": -0.1320662 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "dog": "no",
+    "leisure": "park",
+    "name": "Soho Square Gardens",
+    "operator": "City of Westminster",
+    "website": "https://www.westminster.gov.uk/parks-and-open-spaces/soho-square-gardens",
+    "wikidata": "Q2705335",
+    "wikimedia_commons": "Category:Soho_Square",
+    "wikipedia": "en:Soho Square"
+  }
+}
+
+  ]
+}

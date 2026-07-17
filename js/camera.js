@@ -36,9 +36,18 @@ export class CameraRig {
     const t = performance.now() / 1000;
     let want = new THREE.Vector3(), look = new THREE.Vector3();
 
+    // speed feel: FOV opens up and the camera hangs back as the sprint builds
+    const sprintF = THREE.MathUtils.clamp((player.speed - 3.2) / 6.4, 0, 1);
+    const targetFov = this.mode === 3 ? 62 : 62 + sprintF * 13;
+    this._fov = this._fov === undefined ? 62 : this._fov + (targetFov - this._fov) * Math.min(1, dt * 5);
+    if (Math.abs(this.camera.fov - this._fov) > 0.05) {
+      this.camera.fov = this._fov;
+      this.camera.updateProjectionMatrix();
+    }
+
     switch (this.mode) {
       case 0: { // chase
-        const d = this.dist;
+        const d = this.dist + sprintF * 2.2;
         want.set(
           p.x - Math.sin(this.yaw) * Math.cos(this.pitch) * d,
           p.y + 1.6 + Math.sin(this.pitch) * d,
@@ -46,13 +55,14 @@ export class CameraRig {
         look.set(p.x, p.y + 1.5, p.z);
         break;
       }
-      case 1: { // shoulder — tight, over right shoulder
+      case 1: { // shoulder — tight, over right shoulder; hangs back at sprint
         const yaw = this.yaw;
+        const back = 2.6 + sprintF * 1.6;
         const sx = Math.cos(yaw) * 0.9, sz = -Math.sin(yaw) * 0.9;
         want.set(
-          p.x - Math.sin(yaw) * 2.6 + sx,
-          p.y + 1.9,
-          p.z - Math.cos(yaw) * 2.6 + sz);
+          p.x - Math.sin(yaw) * back + sx,
+          p.y + 1.9 + sprintF * 0.3,
+          p.z - Math.cos(yaw) * back + sz);
         look.set(p.x + Math.sin(yaw) * 8 + sx, p.y + 1.5, p.z + Math.cos(yaw) * 8 + sz);
         break;
       }
