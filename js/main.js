@@ -44,6 +44,7 @@ const sound = new Sound();
 let rig = null, hudRef = null;
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
+  if (e.code.startsWith('Arrow')) e.preventDefault();
   switch (e.code) {
     case 'KeyW': case 'ArrowUp': input.f = 1; break;
     case 'KeyS': case 'ArrowDown': input.b = 1; break;
@@ -65,6 +66,15 @@ window.addEventListener('keyup', e => {
     case 'Space': input.jump = 0; input.jumpHeld = 0; break;
   }
 });
+// A keyup can be lost when the tab/app loses focus mid-press — the character
+// would then run into a corner forever and new presses seem to do nothing.
+// Any focus loss releases every key.
+function releaseAllInput() {
+  input.f = input.b = input.l = input.r = 0;
+  input.sprint = input.jump = input.jumpHeld = 0;
+}
+window.addEventListener('blur', releaseAllInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllInput(); });
 
 // ---------- game ----------
 const game = {
@@ -163,6 +173,7 @@ function tick(now) {
   if (!world) return;
 
   if (game.state === 'playing') {
+    try {
     const camYaw = rig.update(dt, player);
     player.update(dt, input, camYaw);
     world.updateSun(player.pos.x, player.pos.z);
@@ -176,6 +187,10 @@ function tick(now) {
         hud.toast(g.def.name + ' EATEN +' + pts, 1500);
       });
     traffic.update(dt, player, () => loseLife('HIT BY TRAFFIC'));
+    if (player.rescued) {
+      player.rescued = false;
+      hud.toast('UNSTUCK — BACK ON THE STREET', 1800);
+    }
     hud.update(dt, { score: game.score, lives: game.lives, pellets, player, ghosts });
 
     if (pellets.remaining === 0) {
@@ -184,6 +199,10 @@ function tick(now) {
       showOverlay('LONDON CLEARED',
         `You ate every pellet in Soho. Final score: ${game.score.toLocaleString()}. The West End is yours.`,
         'PLAY AGAIN');
+    }
+    } catch (err) {
+      // one bad frame must never freeze the whole game
+      if (!window.__mmErrLogged) { console.error('frame error:', err); window.__mmErrLogged = true; }
     }
   } else if (game.state === 'title' || game.state === 'over' || game.state === 'won') {
     // idle cinematic drift behind the overlay

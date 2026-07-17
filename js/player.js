@@ -181,6 +181,13 @@ export class Player {
       } else {
         const col = w.collide(nx, nz, 0.45);
         this.pos.x = col.x; this.pos.z = col.z;
+        // overlapping footprints can defeat the push-out and wedge us inside
+        // a wall — if we're still inside a building, snap to the nearest
+        // clear spot instead of jittering in the corner forever
+        if (col.hit && w.buildingAt(this.pos.x, this.pos.z) >= 0) {
+          const free = w.freeSpot(this.pos.x, this.pos.z);
+          this.pos.x = free.x; this.pos.z = free.z;
+        }
         this.wallHit = col.hit ? { nx: col.wallNX, nz: col.wallNZ, bi: col.bi } : null;
         // start climbing: pushing into a wall while holding jump (works from ground or mid-air)
         if (col.hit && input.jumpHeld && mag > 0 && col.bi >= 0) {
@@ -230,6 +237,23 @@ export class Player {
       if (this.roofBi < 0 && this.groundY > 0) this.groundY = 0;
       if (this.roofBi >= 0) this.groundY = w.buildings[this.roofBi].h;
     }
+
+    // stuck watchdog: pressing movement but not actually moving for a couple
+    // of seconds means we're wedged in geometry — rescue to the nearest street
+    if (mag > 0 && this.state === 'ground') {
+      const moved = Math.hypot(this.pos.x - (this._lastX ?? this.pos.x), this.pos.z - (this._lastZ ?? this.pos.z));
+      if (moved < 0.012 && this.speed > 1) {
+        this._stuckT = (this._stuckT || 0) + dt;
+        if (this._stuckT > 2.2) {
+          const n = this.world.graph.nodes[this.world.graph.nearest(this.pos.x, this.pos.z)];
+          this.pos.x = n.x; this.pos.z = n.z;
+          this.roofBi = -1; this.groundY = 0; this.pos.y = 0; this.vel.y = 0;
+          this._stuckT = 0;
+          this.rescued = true; // main.js shows a toast
+        }
+      } else this._stuckT = 0;
+    } else this._stuckT = 0;
+    this._lastX = this.pos.x; this._lastZ = this.pos.z;
 
     // gait phase driven by distance travelled, so feet plant believably;
     // sprint strides are much longer, so cadence-per-metre drops

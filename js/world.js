@@ -591,6 +591,21 @@ export class World {
     return { x, z, hit, wallNX, wallNZ, bi: hitBi };
   }
 
+  // Nearest guaranteed-walkable point: spiral out until clear of all buildings.
+  // Rescue hatch for anyone wedged where overlapping footprints meet.
+  freeSpot(x, z) {
+    if (this.buildingAt(x, z) < 0) return { x, z };
+    for (let r = 1.2; r <= 18; r += 1.4) {
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2 + r;
+        const sx = x + Math.cos(ang) * r, sz = z + Math.sin(ang) * r;
+        if (this.buildingAt(sx, sz) < 0) return { x: sx, z: sz };
+      }
+    }
+    const n = this.graph.nodes[this.graph.nearest(x, z)];
+    return { x: n.x, z: n.z };
+  }
+
   nearestStreetName(x, z) {
     let best = '', bd = 45 * 45;
     for (const r of this.data.roads) {
