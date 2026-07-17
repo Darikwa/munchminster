@@ -21,7 +21,12 @@ four ghosts want you dead, and everything in London costs money.
   catch it, £15–£100 by rarity. Catch all eight species.
 - **Ride.** Walk up to a bus and press E (£1.75, hop off anywhere). Hail a
   black cab (£8) — it pulls up, you pick a destination, and it drives you
-  there along the real streets while the ghosts can't touch you.
+  there along the real streets while the ghosts can't touch you. Or take the
+  **Underground** (£2.80): Soho sits in the diamond between Oxford Circus,
+  Tottenham Court Road, Piccadilly Circus and Leicester Square, and each has
+  a roundel entrance at its true bearing. Down to the platform, train in,
+  tunnel lights past the windows, surface across the district. Ghosts hate
+  it down there.
 - **Own.** Soho Motors on Brewer Street sells three cars: a £500 banger
   (non-ULEZ), a £1,400 hatch, a £2,600 EV. Drive anywhere, park anywhere —
   it stays parked, even across sessions.

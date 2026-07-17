@@ -1,6 +1,6 @@
 // Story-mode state: money, day, missions, owned cars, ghostling collection.
 // Persists to localStorage so the game continues across sessions.
-const KEY = 'munchminster_save_v2';
+const KEY = 'munchminster_save_v3'; // v3: Underground added mid-ladder
 
 export class GameState {
   constructor() { this.reset(); }
@@ -12,7 +12,7 @@ export class GameState {
     this.owned = [];        // [{id, x, z, heading}] parked cars
     this.collection = {};   // species -> count caught
     this.chargedDay = {};   // carId -> last day road charges were paid
-    this.stats = { pellets: 0, ghosts: 0, crowns: 0, bus: 0, cab: 0, rested: 0, creatures: 0 };
+    this.stats = { pellets: 0, ghosts: 0, crowns: 0, bus: 0, cab: 0, tube: 0, rested: 0, creatures: 0 };
   }
 
   load() {
@@ -51,4 +51,4 @@ export const CARS = {
   ev:     { id: 'ev',     name: 'Electric Runner',  price: 2600, ulez: true,  ev: true,  top: 25, color: 0x2ea58c },
 };
 
-export const FARES = { cab: 8, bus: 1.75, congestion: 15, ulez: 12.5 };
+export const FARES = { cab: 8, bus: 1.75, tube: 2.8, congestion: 15, ulez: 12.5 };

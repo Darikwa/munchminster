@@ -123,6 +123,15 @@ export class HUD {
         c.fillStyle = '#e8eefc';
         for (const o of extras.cars) c.fillRect(this.toW(o.x) - 3, this.toW(o.z) - 2, 6, 4);
       }
+      if (extras.stations) {
+        for (const s of extras.stations) {
+          const sx = this.toW(s.x), sz = this.toW(s.z);
+          c.strokeStyle = '#dc241f'; c.lineWidth = 2.5;
+          c.beginPath(); c.arc(sx, sz, 4.5, 0, 7); c.stroke();
+          c.fillStyle = '#4a5fd0'; c.fillRect(sx - 6, sz - 1.5, 12, 3);
+        }
+        c.lineWidth = 1;
+      }
     }
     c.fillStyle = '#ffd23e';
     c.strokeStyle = '#fff';

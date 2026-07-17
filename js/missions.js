@@ -11,6 +11,8 @@ export const MISSIONS = [
     check: (s) => s.stats.bus >= 1 },
   { text: 'Hail a black cab and take a ride (£8)', reward: 10,
     check: (s) => s.stats.cab >= 1 },
+  { text: 'Take the Underground (£2.80 — find a roundel)', reward: 15,
+    check: (s) => s.stats.tube >= 1 },
   { text: 'Eat a frightened ghost (grab a blue orb first)', reward: 30,
     check: (s) => s.stats.ghosts >= 1 },
   { text: 'Collect 3 rooftop crowns (climb — hold SPACE at a wall)', reward: 50,

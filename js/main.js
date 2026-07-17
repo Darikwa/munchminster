@@ -14,6 +14,7 @@ import { Creatures, SPECIES } from './creatures.js';
 import { Vehicles, DESTINATIONS } from './vehicles.js';
 import { Places } from './places.js';
 import { Missions } from './missions.js';
+import { Tube, STATIONS } from './tube.js';
 
 const app = document.getElementById('app');
 const overlay = document.getElementById('overlay');
@@ -94,7 +95,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) relea
 // ---------- game ----------
 const game = { state: 'loading', lives: 3 };
 const gs = new GameState();
-let world, player, ghosts, traffic, pellets, hud, creatures, vehicles, places, missions;
+let world, player, ghosts, traffic, pellets, hud, creatures, vehicles, places, missions, tube;
 
 async function boot() {
   const res = await fetch('./data/london.json');
@@ -120,7 +121,9 @@ async function boot() {
 
   const hasSave = gs.load();
   vehicles = new Vehicles(world, scene, traffic, player, gs);
+  tube = new Tube(world, scene, player, gs);
   traffic.safeZones.push({ x: places.home.x, z: places.home.z, r: 7 }, { x: places.garage.x, z: places.garage.z, r: 7 });
+  for (const s of STATIONS) traffic.safeZones.push({ x: s.x, z: s.z, r: 6 });
 
   loadingEl.style.display = 'none';
   startBtn.style.display = 'inline-block';
@@ -130,7 +133,7 @@ async function boot() {
   }
   game.state = 'title';
 
-  window.__mm = { game, gs, get player() { return player; }, get ghosts() { return ghosts; }, get pellets() { return pellets; }, get world() { return world; }, get rig() { return rig; }, get traffic() { return traffic; }, get vehicles() { return vehicles; }, get creatures() { return creatures; }, get places() { return places; }, get missions() { return missions; }, input };
+  window.__mm = { game, gs, get player() { return player; }, get ghosts() { return ghosts; }, get pellets() { return pellets; }, get world() { return world; }, get rig() { return rig; }, get traffic() { return traffic; }, get vehicles() { return vehicles; }, get creatures() { return creatures; }, get places() { return places; }, get missions() { return missions; }, get tube() { return tube; }, input };
 }
 
 function beginPlay() {
@@ -169,6 +172,13 @@ function openMenu(which) {
     }).join('');
     document.getElementById('garage-opts').innerHTML = opts;
     garageMenuEl.style.display = 'block';
+  } else if (which === 'tube') {
+    const from = openMenu._tubeFrom;
+    const opts = STATIONS.filter(s => s !== from);
+    openMenu._tubeOpts = opts;
+    document.getElementById('tubemenu-opts').innerHTML = opts.map((s, i) =>
+      `<div class="opt"><span><b>${i + 1}</b> ${s.name}</span><span class="price">£${FARES.tube.toFixed(2)}</span></div>`).join('');
+    document.getElementById('tubemenu').style.display = 'block';
   } else if (which === 'home') {
     const caught = Object.keys(gs.collection).length;
     document.getElementById('collection-line').innerHTML =
@@ -181,6 +191,7 @@ function closeMenus(userCancelled) {
   cabMenuEl.style.display = 'none';
   garageMenuEl.style.display = 'none';
   homeMenuEl.style.display = 'none';
+  document.getElementById('tubemenu').style.display = 'none';
   menuOpen = null;
 }
 function menuDigit(n) {
@@ -201,6 +212,20 @@ function menuDigit(n) {
     sound.crown();
     hud.toast(car.name.toUpperCase() + ' — PARKED OUTSIDE');
     closeMenus(false);
+  } else if (menuOpen === 'tube') {
+    const dest = openMenu._tubeOpts && openMenu._tubeOpts[n - 1];
+    if (!dest) return;
+    closeMenus(false);
+    const err = tube.board(openMenu._tubeFrom, dest);
+    if (err) hud.toast(err);
+    else {
+      sound.chime();
+      hud.toast('SOUTHBOUND-ISH — VIA SOHO', 1600);
+      // snap the camera underground rather than lerping through the earth
+      const b = tube.base;
+      rig.smoothPos.set(b.x - 10, b.y + 2.4, b.z + 4.5);
+      rig.smoothLook.set(b.x, b.y + 1.4, b.z);
+    }
   } else if (menuOpen === 'home') {
     if (n === 1) {
       gs.day++;
@@ -229,8 +254,11 @@ function interact() {
     } else if (vehicles.mode.type === 'cabwait') vehicles.cancelCab();
     return;
   }
+  if (tube.active) return;
   if (places.nearHome(player.pos)) { openMenu('home'); return; }
   if (places.nearGarage(player.pos)) { openMenu('garage'); return; }
+  const station = tube.nearestStation(player.pos);
+  if (station) { openMenu._tubeFrom = station; openMenu('tube'); return; }
   const own = vehicles.nearestOwnCar();
   if (own) { vehicles.enterCar(own); return; }
   if (vehicles.nearestBus()) {
@@ -244,6 +272,7 @@ function interact() {
 
 function currentPrompt() {
   if (game.state !== 'playing' || menuOpen) return null;
+  if (tube.active) return null;
   const m = vehicles.mode;
   if (m) {
     if (m.type === 'bus') return '<b>E</b> HOP OFF THE BUS';
@@ -253,6 +282,8 @@ function currentPrompt() {
   }
   if (places.nearHome(player.pos)) return '<b>E</b> GO INSIDE — HOME';
   if (places.nearGarage(player.pos)) return '<b>E</b> ENTER THE GARAGE';
+  const st = tube.nearestStation(player.pos);
+  if (st) return `<b>E</b> UNDERGROUND — £${FARES.tube.toFixed(2)}`;
   const own = vehicles.nearestOwnCar();
   if (own) return `<b>E</b> GET IN YOUR ${CARS[own.id].name.toUpperCase()}`;
   if (vehicles.nearestBus()) return `<b>E</b> BOARD BUS — £${FARES.bus.toFixed(2)}`;
@@ -268,6 +299,7 @@ function loseLife(reason) {
   // whatever you were doing ends here: leave any vehicle, close any menu,
   // otherwise the ride state keeps dragging the respawned player around
   if (vehicles.mode) vehicles.exitCurrent();
+  if (tube.active) { sound.rumbleOff(); tube.abort(); }
   closeMenus(false);
   player.respawn();
   player.pos.set(places.home.x, 0, places.home.z);
@@ -320,6 +352,7 @@ function tick(now) {
       const camYaw = rig.update(dt, player);
       if (!player.inVehicle) player.update(dt, input, camYaw);
       vehicles.update(dt, input, cbs);
+      tube.update(dt, { toast: (m, ms) => hud.toast(m, ms), chime: () => sound.chime(), rumbleOn: () => sound.rumbleOn(), rumbleOff: () => sound.rumbleOff() });
       world.updateSun(player.pos.x, player.pos.z);
       pellets.update(dt, player, cbs);
       creatures.update(dt, player, (sp) => {
@@ -354,7 +387,7 @@ function tick(now) {
       hud.prompt(currentPrompt());
       hud.update(dt, {
         money: gs.money, day: gs.day, lives: game.lives, pellets, player, ghosts,
-        extras: { home: places.home, garage: places.garage, creatures: creatures.active, cars: gs.owned.filter(o => !(vehicles.carPhys && vehicles.carPhys.id === o.id)) },
+        extras: { home: places.home, garage: places.garage, creatures: creatures.active, stations: STATIONS, cars: gs.owned.filter(o => !(vehicles.carPhys && vehicles.carPhys.id === o.id)) },
       });
 
       saveTimer += dt;

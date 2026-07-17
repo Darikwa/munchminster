@@ -49,6 +49,19 @@ export class CameraRig {
     // never swallows the camera
     const veh = player.inVehicle ? 1 : 0;
 
+    // underground platform: fixed interior framing — the street chase logic
+    // (heights, occlusion) would climb out through the station ceiling
+    if (p.y < -5) {
+      want.set(p.x - 8.5, p.y + 2.7, p.z + 1.6);
+      look.set(p.x + 3.5, p.y + 1.0, p.z - 2.0);
+      const kk = 1 - Math.exp(-dt * 7);
+      this.smoothPos.lerp(want, kk);
+      this.smoothLook.lerp(look, 1 - Math.exp(-dt * 10));
+      this.camera.position.copy(this.smoothPos);
+      this.camera.lookAt(this.smoothLook);
+      return Math.PI / 2;
+    }
+
     switch (this.mode) {
       case 0: { // chase
         const d = this.dist + sprintF * 2.2 + veh * 3.5;
