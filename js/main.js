@@ -1,5 +1,5 @@
-// MUNCHMINSTER — Pac-Man loose on the real streets of Soho, London.
-// Bootstrap, input, game state machine and the main loop.
+// MUNCHMINSTER — story mode. Pac-Man × creature-hunting in real Soho:
+// earn money, ride buses and cabs, buy cars (mind the ULEZ), go home, rest.
 import * as THREE from 'three';
 import { World } from './world.js';
 import { Player } from './player.js';
@@ -9,11 +9,20 @@ import { Pellets } from './pellets.js';
 import { CameraRig, CAM_MODES } from './camera.js';
 import { HUD } from './hud.js';
 import { Sound } from './audio.js';
+import { GameState, CARS, FARES } from './state.js';
+import { Creatures, SPECIES } from './creatures.js';
+import { Vehicles, DESTINATIONS } from './vehicles.js';
+import { Places } from './places.js';
+import { Missions } from './missions.js';
 
 const app = document.getElementById('app');
 const overlay = document.getElementById('overlay');
 const startBtn = document.getElementById('startBtn');
+const contBtn = document.getElementById('contBtn');
 const loadingEl = document.getElementById('loading');
+const cabMenuEl = document.getElementById('cabmenu');
+const garageMenuEl = document.getElementById('garagemenu');
+const homeMenuEl = document.getElementById('homemenu');
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -27,7 +36,7 @@ app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9db8d8);
-scene.fog = new THREE.Fog(0x9db8d8, 140, 520);
+scene.fog = new THREE.Fog(0xcfd9e8, 150, 540);
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 900);
 camera.position.set(0, 40, 60);
@@ -42,9 +51,17 @@ window.addEventListener('resize', () => {
 const input = { f: 0, b: 0, l: 0, r: 0, sprint: 0, jump: 0, jumpHeld: 0 };
 const sound = new Sound();
 let rig = null, hudRef = null;
+let menuOpen = null; // 'cab' | 'garage' | 'home' | null
+
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code.startsWith('Arrow')) e.preventDefault();
+  // menu-scoped keys
+  if (menuOpen) {
+    if (e.code === 'Escape') { closeMenus(true); return; }
+    if (e.code.startsWith('Digit')) { menuDigit(Number(e.code.slice(5))); return; }
+    return;
+  }
   switch (e.code) {
     case 'KeyW': case 'ArrowUp': input.f = 1; break;
     case 'KeyS': case 'ArrowDown': input.b = 1; break;
@@ -54,6 +71,7 @@ window.addEventListener('keydown', e => {
     case 'Space': input.jump = 1; input.jumpHeld = 1; e.preventDefault(); break;
     case 'KeyC': if (rig && hudRef) hudRef.setCam(rig.cycle()); break;
     case 'KeyM': sound.muted = !sound.muted; break;
+    case 'KeyE': interact(); break;
   }
 });
 window.addEventListener('keyup', e => {
@@ -66,9 +84,6 @@ window.addEventListener('keyup', e => {
     case 'Space': input.jump = 0; input.jumpHeld = 0; break;
   }
 });
-// A keyup can be lost when the tab/app loses focus mid-press — the character
-// would then run into a corner forever and new presses seem to do nothing.
-// Any focus loss releases every key.
 function releaseAllInput() {
   input.f = input.b = input.l = input.r = 0;
   input.sprint = input.jump = input.jumpHeld = 0;
@@ -77,13 +92,9 @@ window.addEventListener('blur', releaseAllInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllInput(); });
 
 // ---------- game ----------
-const game = {
-  state: 'loading', // loading | title | playing | dead | over | won
-  score: 0,
-  lives: 3,
-};
-
-let world, player, ghosts, traffic, pellets, hud;
+const game = { state: 'loading', lives: 3 };
+const gs = new GameState();
+let world, player, ghosts, traffic, pellets, hud, creatures, vehicles, places, missions;
 
 async function boot() {
   const res = await fetch('./data/london.json');
@@ -92,54 +103,181 @@ async function boot() {
   world = new World(data);
   scene.add(world.group);
 
-  // spawn: Soho Square garden; ghost home: Golden Square
-  const spawnNode = world.graph.nearest(222, -287);
-  const sn = world.graph.nodes[spawnNode];
-  player = new Player(world, { x: sn.x, z: sn.z });
+  places = new Places(world, scene);
+  player = new Player(world, { x: places.home.x, z: places.home.z });
   scene.add(player.root);
 
   ghosts = new Ghosts(world, scene, { x: -222, z: 66 });
   traffic = new Traffic(world, scene, 26);
   pellets = new Pellets(world, scene);
+  creatures = new Creatures(world, scene, 3);
   hud = new HUD(world);
   hudRef = hud;
+  missions = new Missions(gs);
   rig = new CameraRig(camera, renderer.domElement, world);
-  rig.smoothPos.set(sn.x, 30, sn.z + 40);
-  rig.smoothLook.set(sn.x, 0, sn.z);
+  rig.smoothPos.set(places.home.x, 30, places.home.z + 40);
+  rig.smoothLook.set(places.home.x, 0, places.home.z);
+
+  const hasSave = gs.load();
+  vehicles = new Vehicles(world, scene, traffic, player, gs);
+  traffic.safeZones.push({ x: places.home.x, z: places.home.z, r: 7 }, { x: places.garage.x, z: places.garage.z, r: 7 });
 
   loadingEl.style.display = 'none';
   startBtn.style.display = 'inline-block';
+  if (hasSave) {
+    contBtn.style.display = 'inline-block';
+    startBtn.textContent = 'NEW GAME';
+  }
   game.state = 'title';
 
-  // debug/testing hook (harmless in production)
-  window.__mm = { game, get player() { return player; }, get ghosts() { return ghosts; }, get pellets() { return pellets; }, get world() { return world; }, get rig() { return rig; }, get traffic() { return traffic; }, input };
+  window.__mm = { game, gs, get player() { return player; }, get ghosts() { return ghosts; }, get pellets() { return pellets; }, get world() { return world; }, get rig() { return rig; }, get traffic() { return traffic; }, get vehicles() { return vehicles; }, get creatures() { return creatures; }, get places() { return places; }, get missions() { return missions; }, input };
 }
 
-startBtn.addEventListener('click', () => {
+function beginPlay() {
   overlay.style.display = 'none';
-  sound._ac(); // unlock audio on user gesture
-  if (game.state === 'over' || game.state === 'won') resetGame();
+  sound._ac();
   game.state = 'playing';
-  hud.toast('EAT SOHO', 1600);
-});
-
-function resetGame() {
-  game.score = 0;
+  hud.setMission(missions.done ? 'FREE PLAY — SOHO IS YOURS' : missions.current.text);
+  hud.toast('DAY ' + gs.day + ' — SOHO', 1600);
+}
+startBtn.addEventListener('click', () => {
+  gs.wipe(); gs.reset();
+  // fresh save needs fresh parked-car meshes cleared
+  for (const id in vehicles.ownMeshes) { scene.remove(vehicles.ownMeshes[id]); delete vehicles.ownMeshes[id]; }
   game.lives = 3;
-  location.reload(); // simplest clean slate — everything rebuilds from data
+  player.pos.set(places.home.x, 0, places.home.z);
+  beginPlay();
+});
+contBtn.addEventListener('click', () => { beginPlay(); });
+
+// ---------- menus ----------
+function openMenu(which) {
+  menuOpen = which;
+  releaseAllInput();
+  if (which === 'cab') {
+    document.getElementById('cabmenu-opts').innerHTML = DESTINATIONS.map(d =>
+      `<div class="opt"><span><b>${d.key}</b> ${d.name}</span><span class="price">£${FARES.cab.toFixed(2)}</span></div>`).join('');
+    cabMenuEl.style.display = 'block';
+  } else if (which === 'garage') {
+    const opts = Object.values(CARS).map((c, i) => {
+      const owned = gs.owned.some(o => o.id === c.id);
+      const afford = gs.canAfford(c.price);
+      const tag = owned ? '<span class="good">OWNED</span>'
+        : `<span class="${afford ? 'price' : 'bad'}">£${c.price}</span>`;
+      const badge = c.ev ? '<span class="good">EV · charge-free</span>' : c.ulez ? '<span class="good">ULEZ OK</span>' : '<span class="bad">NON-ULEZ</span>';
+      return `<div class="opt"><span><b>${i + 1}</b> ${c.name} ${badge}</span>${tag}</div>`;
+    }).join('');
+    document.getElementById('garage-opts').innerHTML = opts;
+    garageMenuEl.style.display = 'block';
+  } else if (which === 'home') {
+    const caught = Object.keys(gs.collection).length;
+    document.getElementById('collection-line').innerHTML =
+      `<span><b>·</b> Ghostling collection</span><span class="price">${caught}/${SPECIES.length} species</span>`;
+    homeMenuEl.style.display = 'block';
+  }
+}
+function closeMenus(userCancelled) {
+  if (menuOpen === 'cab' && userCancelled) vehicles.exitCurrent(); // step back out of the cab
+  cabMenuEl.style.display = 'none';
+  garageMenuEl.style.display = 'none';
+  homeMenuEl.style.display = 'none';
+  menuOpen = null;
+}
+function menuDigit(n) {
+  if (menuOpen === 'cab') {
+    const dest = DESTINATIONS[n - 1];
+    if (!dest) return;
+    closeMenus(false);
+    const err = vehicles.chooseDestination(dest);
+    if (err) hud.toast(err);
+    else hud.toast('TO ' + dest.name.toUpperCase());
+  } else if (menuOpen === 'garage') {
+    const car = Object.values(CARS)[n - 1];
+    if (!car) return;
+    if (gs.owned.some(o => o.id === car.id)) { hud.toast('YOU OWN THAT ONE ALREADY'); return; }
+    if (!gs.pay(car.price)) { hud.toast('NOT ENOUGH MONEY'); return; }
+    const spot = world.freeSpot(places.forecourt.x, places.forecourt.z);
+    vehicles.addOwned(car.id, spot.x, spot.z, world.nearestRoadDir(spot.x, spot.z));
+    sound.crown();
+    hud.toast(car.name.toUpperCase() + ' — PARKED OUTSIDE');
+    closeMenus(false);
+  } else if (menuOpen === 'home') {
+    if (n === 1) {
+      gs.day++;
+      gs.stats.rested++;
+      game.lives = 3;
+      // fresh pellets overnight
+      gs.save();
+      closeMenus(false);
+      hud.toast('DAY ' + gs.day + ' — RESTED AND SAVED', 2200);
+      sound.win();
+    }
+  }
 }
 
+// ---------- interaction (E) ----------
+let lastInteract = 0;
+function interact() {
+  if (game.state !== 'playing') return;
+  const now = performance.now();
+  if (now - lastInteract < 300) return; // debounce
+  lastInteract = now;
+  if (vehicles.mode) {
+    if (vehicles.mode.type === 'bus' || vehicles.mode.type === 'car') {
+      vehicles.exitCurrent();
+      hud.toast(vehicles.mode ? '' : 'BACK ON FOOT');
+    } else if (vehicles.mode.type === 'cabwait') vehicles.cancelCab();
+    return;
+  }
+  if (places.nearHome(player.pos)) { openMenu('home'); return; }
+  if (places.nearGarage(player.pos)) { openMenu('garage'); return; }
+  const own = vehicles.nearestOwnCar();
+  if (own) { vehicles.enterCar(own); return; }
+  if (vehicles.nearestBus()) {
+    const err = vehicles.boardBus();
+    hud.toast(err || 'ON THE BUS — E TO HOP OFF');
+    return;
+  }
+  const err = vehicles.hailCab();
+  hud.toast(err || 'CAB HAILED — IT IS PULLING UP');
+}
+
+function currentPrompt() {
+  if (game.state !== 'playing' || menuOpen) return null;
+  const m = vehicles.mode;
+  if (m) {
+    if (m.type === 'bus') return '<b>E</b> HOP OFF THE BUS';
+    if (m.type === 'car') return '<b>E</b> PARK HERE';
+    if (m.type === 'cabwait') return 'CAB PULLING UP… <b>E</b> CANCEL';
+    return null;
+  }
+  if (places.nearHome(player.pos)) return '<b>E</b> GO INSIDE — HOME';
+  if (places.nearGarage(player.pos)) return '<b>E</b> ENTER THE GARAGE';
+  const own = vehicles.nearestOwnCar();
+  if (own) return `<b>E</b> GET IN YOUR ${CARS[own.id].name.toUpperCase()}`;
+  if (vehicles.nearestBus()) return `<b>E</b> BOARD BUS — £${FARES.bus.toFixed(2)}`;
+  if (vehicles.nearestTaxi(18)) return `<b>E</b> HAIL BLACK CAB — £${FARES.cab.toFixed(2)}`;
+  return null;
+}
+
+// ---------- life & death ----------
 function loseLife(reason) {
   sound.hurt();
   game.lives--;
   hud.toast(reason, 2000);
+  // whatever you were doing ends here: leave any vehicle, close any menu,
+  // otherwise the ride state keeps dragging the respawned player around
+  if (vehicles.mode) vehicles.exitCurrent();
+  closeMenus(false);
+  player.respawn();
+  player.pos.set(places.home.x, 0, places.home.z);
   if (game.lives <= 0) {
-    game.state = 'over';
-    showOverlay('GAME OVER',
-      `The ghosts of Soho got you. Final score: ${game.score.toLocaleString()}.`,
-      'TRY AGAIN');
-  } else {
-    player.respawn();
+    // story mode: no game over — you wake at home, lighter of pocket
+    gs.charge(50);
+    gs.day++;
+    game.lives = 3;
+    gs.save();
+    hud.toast('GHOSTED — YOU WAKE AT HOME, £50 LIGHTER. DAY ' + gs.day, 3200);
   }
 }
 
@@ -151,61 +289,90 @@ function showOverlay(title, body, btn) {
   document.getElementById('overlay-keys').textContent = '';
   startBtn.textContent = btn;
   startBtn.style.display = 'inline-block';
+  contBtn.style.display = 'none';
 }
 
 const cbs = {
-  pellet() { game.score += 10; sound.pellet(); },
+  pellet() { gs.earn(0.10); gs.stats.pellets++; sound.pellet(); },
   orb() {
-    game.score += 50;
+    gs.earn(0.50);
     sound.orb();
     ghosts.frighten();
     hud.toast('GHOSTS FRIGHTENED — HUNT THEM DOWN', 2200);
   },
-  crown() { game.score += 500; sound.crown(); hud.toast('ROOFTOP CROWN +500', 1600); },
+  crown() { gs.earn(50); gs.stats.crowns++; sound.crown(); hud.toast('ROOFTOP CROWN +£50', 1600); },
+  toast(msg, ms) { hud.toast(msg, ms); },
+  carEats() {}, // pellets are eaten via the mirrored player position
+  openCabMenu() { openMenu('cab'); },
 };
 
 let last = performance.now();
+let saveTimer = 0;
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  window.__fps = Math.round(1 / Math.max(dt, 1e-4)); // instantaneous, for perf checks
+  window.__fps = Math.round(1 / Math.max(dt, 1e-4));
   if (!world) return;
 
   if (game.state === 'playing') {
     try {
-    const camYaw = rig.update(dt, player);
-    player.update(dt, input, camYaw);
-    world.updateSun(player.pos.x, player.pos.z);
-    pellets.update(dt, player, cbs);
-    ghosts.update(dt, player,
-      () => loseLife('CAUGHT BY ' + ghosts.ghosts.find(g => Math.hypot(g.pos.x - player.pos.x, g.pos.z - player.pos.z) < 3)?.def.name || 'A GHOST'),
-      (g, chain) => {
-        const pts = 200 * Math.pow(2, chain - 1);
-        game.score += pts;
-        sound.ghost();
-        hud.toast(g.def.name + ' EATEN +' + pts, 1500);
+      const camYaw = rig.update(dt, player);
+      if (!player.inVehicle) player.update(dt, input, camYaw);
+      vehicles.update(dt, input, cbs);
+      world.updateSun(player.pos.x, player.pos.z);
+      pellets.update(dt, player, cbs);
+      creatures.update(dt, player, (sp) => {
+        gs.earn(sp.pay);
+        gs.collection[sp.key] = (gs.collection[sp.key] || 0) + 1;
+        gs.stats.creatures++;
+        sound.crown();
+        hud.toast(`${sp.name} CAUGHT +£${sp.pay}`, 2200);
+        gs.save();
       });
-    traffic.update(dt, player, () => loseLife('HIT BY TRAFFIC'));
-    if (player.rescued) {
-      player.rescued = false;
-      hud.toast('UNSTUCK — BACK ON THE STREET', 1800);
-    }
-    hud.update(dt, { score: game.score, lives: game.lives, pellets, player, ghosts });
+      ghosts.update(dt, player,
+        () => loseLife('CAUGHT BY A GHOST'),
+        (g, chain) => {
+          const pay = 20 * Math.pow(2, chain - 1);
+          gs.earn(pay);
+          gs.stats.ghosts++;
+          sound.ghost();
+          hud.toast(g.def.name + ' EATEN +£' + pay, 1500);
+        });
+      traffic.update(dt, player, () => loseLife('HIT BY TRAFFIC'));
+      if (player.rescued) {
+        player.rescued = false;
+        hud.toast('UNSTUCK — BACK ON THE STREET', 1800);
+      }
 
-    if (pellets.remaining === 0) {
-      game.state = 'won';
-      sound.win();
-      showOverlay('LONDON CLEARED',
-        `You ate every pellet in Soho. Final score: ${game.score.toLocaleString()}. The West End is yours.`,
-        'PLAY AGAIN');
-    }
+      const doneMission = missions.update();
+      if (doneMission) {
+        sound.win();
+        hud.toast('MISSION COMPLETE' + (doneMission.reward ? ` +£${doneMission.reward}` : ''), 2600);
+      }
+      hud.setMission(missions.done ? 'FREE PLAY — SOHO IS YOURS' : missions.current.text);
+      hud.prompt(currentPrompt());
+      hud.update(dt, {
+        money: gs.money, day: gs.day, lives: game.lives, pellets, player, ghosts,
+        extras: { home: places.home, garage: places.garage, creatures: creatures.active, cars: gs.owned.filter(o => !(vehicles.carPhys && vehicles.carPhys.id === o.id)) },
+      });
+
+      saveTimer += dt;
+      if (saveTimer > 12) { saveTimer = 0; gs.save(); }
+
+      if (pellets.remaining === 0) {
+        game.state = 'won';
+        gs.missionIdx = Math.max(gs.missionIdx, 10);
+        gs.save();
+        sound.win();
+        showOverlay('LONDON CLEARED',
+          `You ate every pellet in Soho with £${gs.money.toFixed(2)} in your pocket by day ${gs.day}. The West End is yours.`,
+          'NEW GAME');
+      }
     } catch (err) {
-      // one bad frame must never freeze the whole game
       if (!window.__mmErrLogged) { console.error('frame error:', err); window.__mmErrLogged = true; }
     }
-  } else if (game.state === 'title' || game.state === 'over' || game.state === 'won') {
-    // idle cinematic drift behind the overlay
+  } else if (game.state === 'title' || game.state === 'won') {
     const t = now / 1000;
     camera.position.set(Math.sin(t * 0.08) * 180, 90, Math.cos(t * 0.08) * 180);
     camera.lookAt(0, 10, 0);
@@ -213,6 +380,8 @@ function tick(now) {
 
   renderer.render(scene, camera);
 }
+
+window.addEventListener('beforeunload', () => { if (game.state === 'playing') gs.save(); });
 
 boot().catch(err => {
   loadingEl.textContent = 'FAILED TO LOAD: ' + err.message;

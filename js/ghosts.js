@@ -179,8 +179,8 @@ export class Ghosts {
       // arrived home while dead => revive
       if (g.dead > 0 && Math.hypot(g.pos.x - this.home.x, g.pos.z - this.home.z) < 12) g.dead = 0;
 
-      // player contact (only when player is at street level)
-      if (player.pos.y < 2.5 && g.dead === 0) {
+      // player contact (only on foot at street level — vehicles are safe)
+      if (player.pos.y < 2.5 && g.dead === 0 && !player.inVehicle) {
         const d = Math.hypot(g.pos.x - player.pos.x, g.pos.z - player.pos.z);
         if (d < 1.5) {
           if (this.frightened > 0) {

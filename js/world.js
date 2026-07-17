@@ -606,6 +606,22 @@ export class World {
     return { x: n.x, z: n.z };
   }
 
+  // heading (radians) of the nearest road segment — for spawning cars
+  // pointing along the street rather than nose-first into a shopfront
+  nearestRoadDir(x, z) {
+    let best = 0, bd = Infinity;
+    for (const r of this.data.roads) {
+      for (let i = 0; i < r.p.length - 1; i++) {
+        const s = segClosest(x, z, r.p[i][0], r.p[i][1], r.p[i + 1][0], r.p[i + 1][1]);
+        if (s.d < bd) {
+          bd = s.d;
+          best = Math.atan2(r.p[i + 1][0] - r.p[i][0], r.p[i + 1][1] - r.p[i][1]);
+        }
+      }
+    }
+    return best;
+  }
+
   nearestStreetName(x, z) {
     let best = '', bd = 45 * 45;
     for (const r of this.data.roads) {

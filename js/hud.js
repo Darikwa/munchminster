@@ -5,6 +5,9 @@ export class HUD {
     this.world = world;
     this.scoreEl = document.getElementById('score');
     this.livesEl = document.getElementById('lives');
+    this.dayEl = document.getElementById('day');
+    this.missionEl = document.getElementById('mission-text');
+    this.promptEl = document.getElementById('prompt');
     this.pelletsEl = document.getElementById('pellets-left');
     this.streetEl = document.getElementById('street');
     this.frightEl = document.getElementById('fright');
@@ -45,9 +48,17 @@ export class HUD {
 
   setCam(label) { this.camEl.textContent = label; }
 
+  setMission(text) { this.missionEl.textContent = text; }
+
+  prompt(html) {
+    if (html) { this.promptEl.innerHTML = html; this.promptEl.style.display = 'block'; }
+    else this.promptEl.style.display = 'none';
+  }
+
   update(dt, state) {
-    const { score, lives, pellets, player, ghosts } = state;
-    this.scoreEl.textContent = score.toLocaleString();
+    const { money, day, lives, pellets, player, ghosts, extras } = state;
+    this.scoreEl.textContent = '£' + money.toFixed(2);
+    this.dayEl.textContent = 'DAY ' + day;
     this.livesEl.textContent = '●'.repeat(Math.max(0, lives)) + '○'.repeat(Math.max(0, 3 - lives));
     this.pelletsEl.textContent = pellets.remaining + ' pellets left';
 
@@ -81,6 +92,37 @@ export class HUD {
     for (const g of ghosts.ghosts) {
       c.fillStyle = g.dead ? '#8899aa' : ghosts.frightened > 0 ? '#3355ff' : '#' + g.def.color.toString(16).padStart(6, '0');
       c.beginPath(); c.arc(this.toW(g.pos.x), this.toW(g.pos.z), 3, 0, 7); c.fill();
+    }
+    // story-mode icons: home, garage, ghostlings, parked cars
+    if (extras) {
+      const t = performance.now() / 1000;
+      c.font = '700 9px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (extras.home) {
+        c.fillStyle = '#ffd23e';
+        c.fillRect(this.toW(extras.home.x) - 5, this.toW(extras.home.z) - 5, 10, 10);
+        c.fillStyle = '#241a02';
+        c.fillText('H', this.toW(extras.home.x), this.toW(extras.home.z) + 0.5);
+      }
+      if (extras.garage) {
+        c.fillStyle = '#54c8ff';
+        c.fillRect(this.toW(extras.garage.x) - 5, this.toW(extras.garage.z) - 5, 10, 10);
+        c.fillStyle = '#04263c';
+        c.fillText('G', this.toW(extras.garage.x), this.toW(extras.garage.z) + 0.5);
+      }
+      if (extras.creatures) {
+        const pulse = 2.5 + Math.sin(t * 5) * 1.2;
+        for (const cr of extras.creatures) {
+          c.strokeStyle = '#fff';
+          c.beginPath(); c.arc(this.toW(cr.pos.x), this.toW(cr.pos.z), pulse + 2, 0, 7); c.stroke();
+          c.fillStyle = '#' + cr.sp.glow.toString(16).padStart(6, '0');
+          c.beginPath(); c.arc(this.toW(cr.pos.x), this.toW(cr.pos.z), pulse, 0, 7); c.fill();
+        }
+      }
+      if (extras.cars) {
+        c.fillStyle = '#e8eefc';
+        for (const o of extras.cars) c.fillRect(this.toW(o.x) - 3, this.toW(o.z) - 2, 6, 4);
+      }
     }
     c.fillStyle = '#ffd23e';
     c.strokeStyle = '#fff';

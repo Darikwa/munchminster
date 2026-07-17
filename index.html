@@ -12,9 +12,23 @@
   #hud { position: fixed; inset: 0; pointer-events: none; color: #fff; user-select: none; }
   .panel { background: rgba(10, 14, 22, .72); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; backdrop-filter: blur(6px); }
   #topbar { position: absolute; top: 14px; left: 14px; padding: 10px 16px; display: flex; gap: 22px; align-items: baseline; }
-  #score { font-size: 26px; font-weight: 800; color: #ffd23e; letter-spacing: 1px; min-width: 90px; }
+  #score { font-size: 24px; font-weight: 800; color: #ffd23e; letter-spacing: 1px; min-width: 110px; }
   #lives { font-size: 20px; letter-spacing: 3px; }
+  #day { font-size: 13px; font-weight: 700; color: #9fb2d8; letter-spacing: 2px; }
   #pellets-left { font-size: 13px; opacity: .85; }
+  #mission { position: absolute; top: 84px; left: 14px; padding: 10px 16px; max-width: 340px; font-size: 13px; line-height: 1.5; color: #e8eefc; }
+  #mission-label { display: block; font-size: 10px; letter-spacing: 3px; color: #ffd23e; font-weight: 800; margin-bottom: 3px; }
+  #prompt { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); padding: 10px 26px; font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #ffd23e; }
+  #prompt b { color: #fff; background: rgba(255,255,255,.14); border-radius: 6px; padding: 2px 9px; margin-right: 8px; }
+  .menu { position: fixed; bottom: 18%; left: 50%; transform: translateX(-50%); z-index: 9; padding: 22px 30px; min-width: 380px; display: none; color: #fff; }
+  .menu h3 { margin: 0 0 12px; font-size: 15px; letter-spacing: 3px; color: #ffd23e; }
+  .menu .opt { display: flex; justify-content: space-between; gap: 26px; padding: 9px 12px; border-radius: 9px; font-size: 14.5px; }
+  .menu .opt:nth-child(even) { background: rgba(255,255,255,.05); }
+  .menu .opt b { color: #ffd23e; margin-right: 10px; }
+  .menu .opt .price { color: #9fb2d8; font-weight: 700; }
+  .menu .opt .bad { color: #ff8a7a; }
+  .menu .opt .good { color: #7ee0a0; }
+  .menu .hint { margin-top: 12px; font-size: 11.5px; color: #8fa0c0; letter-spacing: 1px; }
   #street { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 8px 22px; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #cfe0ff; }
   #street b { color: #fff; }
   #fright { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); padding: 8px 20px; font-size: 17px; font-weight: 700; color: #7ec8ff; display: none; }
@@ -33,6 +47,7 @@
   #overlay .keys { font-size: 13px; color: #8fa0c0; line-height: 2; }
   #overlay button { pointer-events: auto; margin-top: 26px; font-size: 18px; font-weight: 800; letter-spacing: 2px; padding: 14px 46px; border-radius: 999px; border: none; cursor: pointer; background: linear-gradient(180deg,#ffd23e,#f0a821); color: #241a02; box-shadow: 0 8px 30px rgba(255,210,62,.35); }
   #overlay button:hover { transform: translateY(-2px); }
+  #overlay #contBtn { background: linear-gradient(180deg,#63d0ff,#2f9be0); color: #04263c; margin-left: 14px; box-shadow: 0 8px 30px rgba(84,200,255,.3); }
   #loading { font-size: 14px; letter-spacing: 3px; color: #9fb2d8; }
 </style>
 </head>
@@ -40,10 +55,13 @@
 <div id="app"></div>
 <div id="hud">
   <div id="topbar" class="panel">
-    <div id="score">0</div>
+    <div id="score">£0.00</div>
     <div id="lives">●●●</div>
+    <div id="day">DAY 1</div>
     <div id="pellets-left"></div>
   </div>
+  <div id="mission" class="panel"><span id="mission-label">MISSION</span><span id="mission-text"></span></div>
+  <div id="prompt" class="panel" style="display:none"></div>
   <div id="street" class="panel">SOHO, LONDON</div>
   <div id="fright" class="panel">GHOSTS FRIGHTENED <span id="fright-t"></span><div class="bar"><div class="fill" id="fright-fill"></div></div></div>
   <canvas id="minimap" width="200" height="200"></canvas>
@@ -54,19 +72,37 @@
   <div id="camlabel" class="panel">CHASE CAM</div>
   <div id="toast"></div>
 </div>
+<div id="cabmenu" class="menu panel">
+  <h3>WHERE TO, GUV?</h3>
+  <div id="cabmenu-opts"></div>
+  <div class="hint">1–4 — choose destination · ESC — hop back out</div>
+</div>
+<div id="garagemenu" class="menu panel">
+  <h3>SOHO MOTORS — BREWER STREET</h3>
+  <div id="garage-opts"></div>
+  <div class="hint">1–3 — buy · ESC — leave · Non-ULEZ cars pay £12.50/day, everything but the EV pays £15/day congestion</div>
+</div>
+<div id="homemenu" class="menu panel">
+  <h3>HOME — GREEK STREET</h3>
+  <div class="opt"><span><b>1</b> Rest until tomorrow</span><span class="price">lives refill · day +1 · saves</span></div>
+  <div id="collection-line" class="opt"></div>
+  <div class="hint">1 — rest · ESC — back to the streets</div>
+</div>
 <div id="overlay">
   <div class="card">
     <h1>MUNCHMINSTER</h1>
     <h2>Pac-Man loose on the real streets of Soho, London</h2>
     <p id="overlay-body">
-      Every street is real — Dean Street, Greek Street, Carnaby, Chinatown.
-      Eat every pellet. Four ghosts are hunting you. Grab a glowing power orb
-      to turn them blue, then a timer starts: hunt them down before it runs out.
-      Climb the buildings — golden crowns wait on the rooftops. Mind the traffic.
+      Story mode in real Soho. Eat pellets for pennies, hunt the eight glowing
+      ghostlings for proper money. Hop buses, hail black cabs, and save for a
+      car at the Brewer Street garage — but mind the ULEZ and congestion
+      charges. Your home is on Greek Street: rest, save, live to munch another
+      day. Four ghosts still want you dead.
     </p>
     <div class="keys" id="overlay-keys">Built from OpenStreetMap data — the actual road network of Soho</div>
     <div id="loading">LOADING LONDON…</div>
-    <button id="startBtn" style="display:none">ENTER SOHO</button>
+    <button id="startBtn" style="display:none">NEW GAME</button>
+    <button id="contBtn" style="display:none">CONTINUE</button>
   </div>
 </div>
 <script type="importmap">{ "imports": { "three": "./js/three.module.js" } }</script>

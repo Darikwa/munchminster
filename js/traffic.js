@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 const CAR_COLORS = [0xc23b2e, 0x2e5fc2, 0xd8d8d8, 0x323639, 0x7a8288, 0x1f6f4a, 0xd6a437];
 
-function carMesh(kind, color) {
+export function carMesh(kind, color) {
   const g = new THREE.Group();
   const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.4 });
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x9fc4d8, roughness: 0.15, metalness: 0.6 });
@@ -47,6 +47,7 @@ function carMesh(kind, color) {
 export class Traffic {
   constructor(world, scene, count = 26) {
     this.world = world;
+    this.safeZones = []; // [{x, z, r}] — no running people over on their own doorstep
     this.cars = [];
     // pick the longest drivable roads for traffic routes
     const roads = [...world.carRoads]
@@ -96,10 +97,12 @@ export class Traffic {
 
   update(dt, player, onHit) {
     for (const c of this.cars) {
+      if (c.locked) continue; // a ride (cab fare, bus boarding) is controlling this vehicle
       const total = this._len(c.route.p);
-      // slow near the player (they do try to brake)
+      // slow near the player (they do try to brake); a hailed cab pulls up fully
       const pd = Math.hypot(c.mesh.position.x - player.pos.x, c.mesh.position.z - player.pos.z);
-      const brake = pd < 10 ? 0.35 : pd < 20 ? 0.7 : 1;
+      let brake = pd < 10 ? 0.35 : pd < 20 ? 0.7 : 1;
+      if (c.hailed) brake = pd < 7 ? 0 : Math.min(brake, 0.4);
       c.d += c.speed * brake * c.dir * dt;
       if (c.d > total) { c.d = total; c.dir = -1; }
       if (c.d < 0) { c.d = 0; c.dir = 1; }
@@ -110,11 +113,18 @@ export class Traffic {
       const targetRot = Math.atan2(s.ux * c.dir, s.uz * c.dir);
       c.mesh.rotation.y = targetRot;
 
-      // hit check at street level
-      if (player.pos.y < 1.5 && player.invuln <= 0) {
-        const hx = c.mesh.position.x - player.pos.x, hz = c.mesh.position.z - player.pos.z;
-        const reach = c.kind === 'bus' ? 4.2 : 2.2;
-        if (hx * hx + hz * hz < reach * reach) onHit(c);
+      // hit check at street level (never while riding a vehicle, never a
+      // pulled-up cab, never inside a safe zone like your own doorstep)
+      if (player.pos.y < 1.5 && player.invuln <= 0 && !player.inVehicle && !c.hailed) {
+        let safe = false;
+        for (const z of this.safeZones) {
+          if (Math.hypot(player.pos.x - z.x, player.pos.z - z.z) < z.r) { safe = true; break; }
+        }
+        if (!safe) {
+          const hx = c.mesh.position.x - player.pos.x, hz = c.mesh.position.z - player.pos.z;
+          const reach = c.kind === 'bus' ? 3.8 : 2.2;
+          if (hx * hx + hz * hz < reach * reach) onHit(c);
+        }
       }
     }
   }

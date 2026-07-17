@@ -33,6 +33,7 @@ export class Player {
     this.lean = 0;
     this.stumble = 0;
     this.invuln = 3; // spawn protection
+    this.inVehicle = false;
 
     this._build();
   }
@@ -118,6 +119,8 @@ export class Player {
     this.roofBi = -1;
     this.groundY = 0;
     this.invuln = 2.5;
+    this.inVehicle = false;
+    this.root.visible = true;
   }
 
   update(dt, input, camYaw) {

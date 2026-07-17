@@ -9,29 +9,39 @@ covered in pellets.
 
 **Play it: https://darikwa.github.io/munchminster/**
 
-## The game
+## The game — story mode
 
-- **Eat every pellet in Soho.** They run down the centre of every named street.
-- **Four ghosts hunt you** through the road graph — Blinky chases, Pinky ambushes
-  ahead of you, Inky flanks, Clyde lurks and bottles it up close.
-- **Power orbs** (six, scattered across the district) turn the ghosts blue and
-  start a 20-second timer — hunt them down before it runs out. Chain them for
-  200 / 400 / 800 / 1600 points.
-- **Climb the buildings.** Run at a wall and hold SPACE — the figure scales the
-  facade, mantles onto the roof. Twelve golden crowns sit on Soho's rooftops,
-  worth 500 each. Terraced roofs can be crossed; edges can be fallen off.
-- **Mind the traffic.** Cars, black cabs and red double-deckers patrol the real
-  drivable streets. They brake for you. They do not always manage.
-- The HUD names the **real street you are standing on**, live, and a minimap
-  shows the whole district.
+You live on Greek Street with £20 in your pocket. Soho is covered in pellets,
+four ghosts want you dead, and everything in London costs money.
+
+- **Earn.** Pellets are 10p. Frightened ghosts are £20 doubling per chain.
+  Rooftop crowns are £50 (climb — hold SPACE at a wall). And eight rare
+  **ghostlings** (Pigeon Peck, Soho Fox, Tube Mouse, the Crown Jewel Drake…)
+  roam the streets under light beacons, Pokémon-GO style — walk into one to
+  catch it, £15–£100 by rarity. Catch all eight species.
+- **Ride.** Walk up to a bus and press E (£1.75, hop off anywhere). Hail a
+  black cab (£8) — it pulls up, you pick a destination, and it drives you
+  there along the real streets while the ghosts can't touch you.
+- **Own.** Soho Motors on Brewer Street sells three cars: a £500 banger
+  (non-ULEZ), a £1,400 hatch, a £2,600 EV. Drive anywhere, park anywhere —
+  it stays parked, even across sessions.
+- **Pay.** First drive each day: £15 congestion charge, plus £12.50 ULEZ if
+  your car isn't compliant. The EV pays nothing. This is London.
+- **Live.** A mission ladder walks you from first pellets to clearing Soho.
+  Home refills your lives, advances the day and saves. Death isn't game
+  over — you wake at home £50 lighter.
+- Progress **saves automatically** (localStorage) — the title screen offers
+  CONTINUE. Live street names, minimap with home/garage/ghostling markers.
 
 ## Controls
 
 | Input | Action |
 |---|---|
-| WASD / arrows | Move |
+| WASD / arrows | Walk (drive: throttle/brake/steer) |
 | SHIFT | Sprint |
 | SPACE | Jump — hold while pushing a wall to climb |
+| E | Interact: board bus, hail cab, enter/park car, home, garage |
+| 1–4 / ESC | Choose in menus / step back out |
 | C | Cycle camera: chase / shoulder / cinematic / retro top-down |
 | Mouse drag | Orbit camera |
 | Scroll | Zoom |

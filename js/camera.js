@@ -45,14 +45,18 @@ export class CameraRig {
       this.camera.updateProjectionMatrix();
     }
 
+    // riding or driving: sit higher and further back so the vehicle roof
+    // never swallows the camera
+    const veh = player.inVehicle ? 1 : 0;
+
     switch (this.mode) {
       case 0: { // chase
-        const d = this.dist + sprintF * 2.2;
+        const d = this.dist + sprintF * 2.2 + veh * 3.5;
         want.set(
           p.x - Math.sin(this.yaw) * Math.cos(this.pitch) * d,
-          p.y + 1.6 + Math.sin(this.pitch) * d,
+          p.y + 1.6 + veh * 2.2 + Math.sin(this.pitch) * d,
           p.z - Math.cos(this.yaw) * Math.cos(this.pitch) * d);
-        look.set(p.x, p.y + 1.5, p.z);
+        look.set(p.x, p.y + 1.5 + veh * 0.8, p.z);
         break;
       }
       case 1: { // shoulder — tight, over right shoulder; hangs back at sprint
