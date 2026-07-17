@@ -275,6 +275,8 @@ export class World {
 
   _buildLighting() {
     const hemi = new THREE.HemisphereLight(0xd8e8ff, 0x7a7461, 1.5);
+    this.hemi = hemi;
+    this.sunVec = { x: -120, y: 180, z: -80 };
     this.group.add(hemi);
     const sun = new THREE.DirectionalLight(0xfff2dd, 1.8);
     sun.position.set(-120, 180, -80);
@@ -290,6 +292,7 @@ export class World {
     this.group.add(sun, this.sunTarget);
     sun.target = this.sunTarget;
     const amb = new THREE.AmbientLight(0x525f78, 0.85);
+    this.amb = amb;
     this.group.add(amb);
   }
 
@@ -301,7 +304,8 @@ export class World {
   }
 
   updateSun(px, pz) {
-    this.sun.position.set(px - 120, 180, pz - 80);
+    // the clock steers sunVec through the day; default is late morning
+    this.sun.position.set(px + this.sunVec.x, this.sunVec.y, pz + this.sunVec.z);
     this.sunTarget.position.set(px, 0, pz);
     this.sky.position.set(px, 0, pz);
   }
@@ -471,6 +475,7 @@ export class World {
     const lampMat = new THREE.MeshStandardMaterial({ color: 0x22262b, roughness: 0.6, metalness: 0.5 });
     const headGeo = new THREE.SphereGeometry(0.28, 8, 8);
     const headMat = new THREE.MeshStandardMaterial({ color: 0xfff1c4, emissive: 0xffdf9e, emissiveIntensity: 0.9 });
+    this.lampHeadMat = headMat; // the clock turns these up after dark
     const lampCount = Math.min(160, Math.floor(nodes.length / 14));
     const lamps = new THREE.InstancedMesh(lampGeo, lampMat, lampCount);
     const heads = new THREE.InstancedMesh(headGeo, headMat, lampCount);

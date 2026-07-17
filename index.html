@@ -16,8 +16,19 @@
   #lives { font-size: 20px; letter-spacing: 3px; }
   #day { font-size: 13px; font-weight: 700; color: #9fb2d8; letter-spacing: 2px; }
   #pellets-left { font-size: 13px; opacity: .85; }
+  #clock { font-size: 15px; font-weight: 800; color: #cfe0ff; letter-spacing: 2px; }
+  #energy { display: flex; flex-direction: column; gap: 3px; min-width: 90px; }
+  #energy-label { font-size: 9px; letter-spacing: 2px; color: #9fb2d8; font-weight: 800; }
+  #energy-bar { height: 7px; background: rgba(255,255,255,.14); border-radius: 4px; overflow: hidden; }
+  #energy-fill { height: 100%; width: 100%; background: linear-gradient(90deg,#7ee0a0,#ffd23e); border-radius: 4px; transition: width .3s; }
   #mission { position: absolute; top: 84px; left: 14px; padding: 10px 16px; max-width: 340px; font-size: 13px; line-height: 1.5; color: #e8eefc; }
   #mission-label { display: block; font-size: 10px; letter-spacing: 3px; color: #ffd23e; font-weight: 800; margin-bottom: 3px; }
+  #daily { position: absolute; top: 158px; left: 14px; padding: 10px 16px; max-width: 340px; font-size: 12px; line-height: 1.7; color: #cfe0ff; }
+  #daily-label { display: block; font-size: 10px; letter-spacing: 3px; color: #7ee0a0; font-weight: 800; margin-bottom: 3px; }
+  #daily-list .done { color: #7ee0a0; }
+  #daily-list .row { display: flex; justify-content: space-between; gap: 14px; }
+  #lesson { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); max-width: 480px; padding: 12px 20px; font-size: 13.5px; line-height: 1.6; color: #dff0ff; border-color: rgba(84,200,255,.5); display: none; }
+  #lesson-label { display: block; font-size: 10px; letter-spacing: 3px; color: #54c8ff; font-weight: 800; margin-bottom: 3px; }
   #prompt { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); padding: 10px 26px; font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #ffd23e; }
   #prompt b { color: #fff; background: rgba(255,255,255,.14); border-radius: 6px; padding: 2px 9px; margin-right: 8px; }
   .menu { position: fixed; bottom: 18%; left: 50%; transform: translateX(-50%); z-index: 9; padding: 22px 30px; min-width: 380px; display: none; color: #fff; }
@@ -48,6 +59,9 @@
   #overlay button { pointer-events: auto; margin-top: 26px; font-size: 18px; font-weight: 800; letter-spacing: 2px; padding: 14px 46px; border-radius: 999px; border: none; cursor: pointer; background: linear-gradient(180deg,#ffd23e,#f0a821); color: #241a02; box-shadow: 0 8px 30px rgba(255,210,62,.35); }
   #overlay button:hover { transform: translateY(-2px); }
   #overlay #contBtn { background: linear-gradient(180deg,#63d0ff,#2f9be0); color: #04263c; margin-left: 14px; box-shadow: 0 8px 30px rgba(84,200,255,.3); }
+  #profile-list button { display: inline-block; margin: 5px 6px; font-size: 14px; padding: 11px 26px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); box-shadow: none; }
+  #profile-list button:hover { background: rgba(255,210,62,.25); }
+  #overlay #startBtn { margin-left: 10px; padding: 12px 26px; font-size: 14px; }
   #loading { font-size: 14px; letter-spacing: 3px; color: #9fb2d8; }
 </style>
 </head>
@@ -58,16 +72,20 @@
     <div id="score">£0.00</div>
     <div id="lives">●●●</div>
     <div id="day">DAY 1</div>
+    <div id="clock">08:00</div>
+    <div id="energy"><div id="energy-label">ENERGY</div><div id="energy-bar"><div id="energy-fill"></div></div></div>
     <div id="pellets-left"></div>
   </div>
   <div id="mission" class="panel"><span id="mission-label">MISSION</span><span id="mission-text"></span></div>
+  <div id="daily" class="panel"><span id="daily-label">DAILY CHALLENGES</span><div id="daily-list"></div></div>
+  <div id="lesson" class="panel"><span id="lesson-label">LIFE LESSON</span><span id="lesson-text"></span></div>
   <div id="prompt" class="panel" style="display:none"></div>
   <div id="street" class="panel">SOHO, LONDON</div>
   <div id="fright" class="panel">GHOSTS FRIGHTENED <span id="fright-t"></span><div class="bar"><div class="fill" id="fright-fill"></div></div></div>
   <canvas id="minimap" width="200" height="200"></canvas>
   <div id="help" class="panel">
-    WASD / arrows — walk &nbsp;·&nbsp; hold SHIFT — sprint &nbsp;·&nbsp; SPACE — jump / hold at a wall to climb<br>
-    C — camera angle &nbsp;·&nbsp; drag mouse — look &nbsp;·&nbsp; scroll — zoom &nbsp;·&nbsp; M — sound
+    WASD — walk &nbsp;·&nbsp; SHIFT — sprint &nbsp;·&nbsp; SPACE — jump / climb &nbsp;·&nbsp; E — interact<br>
+    P — 2-player (arrows + ENTER + R-SHIFT) &nbsp;·&nbsp; N — music &nbsp;·&nbsp; C — camera &nbsp;·&nbsp; M — sound
   </div>
   <div id="camlabel" class="panel">CHASE CAM</div>
   <div id="toast"></div>
@@ -89,24 +107,41 @@
 </div>
 <div id="homemenu" class="menu panel">
   <h3>HOME — GREEK STREET</h3>
-  <div class="opt"><span><b>1</b> Rest until tomorrow</span><span class="price">lives refill · day +1 · saves</span></div>
+  <div class="opt"><span><b>1</b> Sleep until morning</span><span class="price">energy + hearts refill · day +1 · saves</span></div>
+  <div class="opt"><span><b>2</b> Proper meal</span><span class="price">£6 — energy to full</span></div>
   <div id="collection-line" class="opt"></div>
-  <div class="hint">1 — rest · ESC — back to the streets</div>
+  <div class="hint">1 — sleep · 2 — eat · ESC — back to the streets</div>
+</div>
+<div id="musicpanel" class="menu panel" style="bottom: 8%;">
+  <h3>MUSIC — YOUR SOUNDTRACK</h3>
+  <div class="opt"><span><b>·</b> Your own files</span><span><input type="file" id="music-files" accept="audio/*" multiple style="color:#9fb2d8;font-size:11px;max-width:200px"></span></div>
+  <div class="opt"><span id="music-now" style="color:#7ee0a0">nothing playing</span><span><input type="range" id="music-vol" min="0" max="100" value="70" style="width:110px"></span></div>
+  <div class="opt"><span><b>·</b> Spotify</span><span><input type="text" id="spotify-url" placeholder="paste a Spotify link" style="width:200px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:#fff;padding:4px 8px;font-size:11px"></span></div>
+  <div class="hint">N — close · Spotify plays in a mini-player (log in to Spotify in this browser for full tracks)</div>
+  <div id="spotify-holder" style="margin-top:10px"></div>
 </div>
 <div id="overlay">
   <div class="card">
     <h1>MUNCHMINSTER</h1>
     <h2>Pac-Man loose on the real streets of Soho, London</h2>
     <p id="overlay-body">
-      Story mode in real Soho. Eat pellets for pennies, hunt the eight glowing
-      ghostlings for proper money. Hop buses, hail black cabs, and save for a
-      car at the Brewer Street garage — but mind the ULEZ and congestion
-      charges. Your home is on Greek Street: rest, save, live to munch another
-      day. Four ghosts still want you dead.
+      Story mode in real Soho, on real London time. Earn money, learn how the
+      city really works: buses, cabs, the Underground, ULEZ, budgets and
+      energy. Hunt the eight glowing ghostlings, climb for rooftop crowns and
+      keep clear of four cheeky ghosts. Two can play on one keyboard — press P
+      in game. Family friendly: nobody gets hurt, only spooked.
     </p>
     <div class="keys" id="overlay-keys">Built from OpenStreetMap data — the actual road network of Soho</div>
     <div id="loading">LOADING LONDON…</div>
-    <button id="startBtn" style="display:none">NEW GAME</button>
+    <div id="profilebox" style="display:none">
+      <div id="profile-list"></div>
+      <div style="margin-top:14px">
+        <input type="text" id="newname" placeholder="YOUR NAME" maxlength="14"
+          style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#fff;padding:12px 22px;font-size:15px;letter-spacing:2px;text-align:center;text-transform:uppercase">
+        <button id="startBtn">CREATE PLAYER</button>
+      </div>
+      <div id="leaders" class="keys" style="margin-top:16px"></div>
+    </div>
     <button id="contBtn" style="display:none">CONTINUE</button>
   </div>
 </div>

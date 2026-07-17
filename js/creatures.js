@@ -114,12 +114,26 @@ export class Creatures {
       if (player.pos.y < 2 && !player.inVehicle) {
         const d = Math.hypot(c.pos.x - player.pos.x, c.pos.z - player.pos.z);
         if (d < 2.2) {
-          this.scene.remove(c.mesh);
-          this.active.splice(i, 1);
-          this.respawnQueue.push(t + 18 + Math.random() * 14);
-          onCatch(c.sp);
+          this._caught(i, t, onCatch);
         }
       }
+    }
+  }
+
+  _caught(i, t, onCatch) {
+    const c = this.active[i];
+    this.scene.remove(c.mesh);
+    this.active.splice(i, 1);
+    this.respawnQueue.push(t + 18 + Math.random() * 14);
+    onCatch(c.sp);
+  }
+
+  // second-player catches (shared-screen co-op)
+  tryCatchAt(x, z, onCatch) {
+    const t = performance.now() / 1000;
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const c = this.active[i];
+      if (Math.hypot(c.pos.x - x, c.pos.z - z) < 2.2) this._caught(i, t, onCatch);
     }
   }
 }

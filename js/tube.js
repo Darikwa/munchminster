@@ -56,37 +56,79 @@ function tileTexture() {
 }
 
 function makeTrain() {
+  // 1996-stock-ish silhouette: one rounded tube profile extruded per carriage,
+  // continuous lit window band, red door leaves, blue skirt stripe, red cab.
   const train = new THREE.Group();
-  const white = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.4, metalness: 0.2 });
-  const red = new THREE.MeshStandardMaterial({ color: 0xdc241f, roughness: 0.45 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xece9e2, roughness: 0.35, metalness: 0.15 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xdc241f, roughness: 0.4 });
   const blue = new THREE.MeshStandardMaterial({ color: 0x10069f, roughness: 0.5 });
-  const win = new THREE.MeshStandardMaterial({ color: 0x2a3844, roughness: 0.2, metalness: 0.5 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x3a4148, roughness: 0.15, metalness: 0.4, emissive: 0x8a6f3e, emissiveIntensity: 0.55 });
+  const darkU = new THREE.MeshStandardMaterial({ color: 0x191b1f, roughness: 0.9 });
+
+  // rounded carriage cross-section (width 2.65, height 2.9, fat top radius)
+  const shape = new THREE.Shape();
+  const w = 1.32, h = 2.9, rT = 1.05, rB = 0.28;
+  shape.moveTo(-w + rB, 0);
+  shape.lineTo(w - rB, 0);
+  shape.quadraticCurveTo(w, 0, w, rB);
+  shape.lineTo(w, h - rT);
+  shape.quadraticCurveTo(w, h, w - rT * 0.85, h);
+  shape.lineTo(-w + rT * 0.85, h);
+  shape.quadraticCurveTo(-w, h, -w, h - rT);
+  shape.lineTo(-w, rB);
+  shape.quadraticCurveTo(-w, 0, -w + rB, 0);
+
+  const CAR_L = 7.4, GAP = 0.45;
   for (let i = 0; i < 3; i++) {
     const car = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.1, 2.5), white);
-    body.position.y = 1.45;
-    const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.24, 1.24, 7.6, 12, 1, false, 0, Math.PI), white);
-    roof.rotation.z = Math.PI / 2;
-    roof.rotation.y = Math.PI / 2;
-    roof.position.y = 2.5;
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(7.62, 0.22, 2.52), blue);
-    stripe.position.y = 1.0;
-    const windows = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.7, 2.54), win);
-    windows.position.y = 1.9;
-    const doorL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.9, 2.56), red);
-    doorL.position.set(-2.2, 1.35, 0);
-    const doorR = doorL.clone(); doorR.position.x = 2.2;
-    car.add(body, roof, stripe, windows, doorL, doorR);
-    car.position.x = (i - 1) * 8.0;
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: CAR_L, bevelEnabled: false, curveSegments: 10 }), white);
+    body.rotation.y = Math.PI / 2;
+    body.position.set(-CAR_L / 2, 0.55, 0);
+    body.castShadow = true;
+    // continuous window band, both sides + lit interior
+    const band = new THREE.Mesh(new THREE.BoxGeometry(CAR_L - 1.0, 0.78, 2.68), glass);
+    band.position.y = 2.25;
+    // blue skirt stripe
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(CAR_L, 0.2, 2.68), blue);
+    skirt.position.y = 1.05;
+    // two door leaves per side per car — red, slightly proud, with small windows
+    for (const dx of [-1.85, 1.85]) {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.35, 2.15, 2.7), red);
+      door.position.set(dx, 1.65, 0);
+      const dwin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.62, 2.72), glass);
+      dwin.position.set(dx, 2.28, 0);
+      car.add(door, dwin);
+    }
+    // under-frame
+    const under = new THREE.Mesh(new THREE.BoxGeometry(CAR_L - 0.6, 0.55, 2.0), darkU);
+    under.position.y = 0.28;
+    const bogie = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 2.1), darkU);
+    bogie.position.set(-2.4, 0.25, 0);
+    const bogie2 = bogie.clone(); bogie2.position.x = 2.4;
+    car.add(body, band, skirt, under, bogie, bogie2);
+    car.position.x = (i - 1) * (CAR_L + GAP);
     train.add(car);
   }
-  // red cab front
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.3, 2.4), red);
-  nose.position.set(12.2, 1.5, 0);
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), new THREE.MeshStandardMaterial({ color: 0xfff2cc, emissive: 0xffe9a0, emissiveIntensity: 1.5 }));
-  lamp.position.set(12.55, 1.1, 0.6);
-  const lamp2 = lamp.clone(); lamp2.position.z = -0.6;
-  train.add(nose, lamp, lamp2);
+  // cab: red face with black windscreen and destination blind
+  const noseX = (CAR_L + GAP) + CAR_L / 2;
+  const face = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.5, bevelEnabled: false, curveSegments: 10 }), red);
+  face.rotation.y = Math.PI / 2;
+  face.position.set(noseX, 0.55, 0);
+  const screen = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 1.7), new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.1, metalness: 0.5 }));
+  screen.position.set(noseX + 0.45, 2.15, 0);
+  const blind = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 1.1), new THREE.MeshStandardMaterial({ color: 0xf5f2e8, emissive: 0xd8d2b8, emissiveIntensity: 0.7 }));
+  blind.position.set(noseX + 0.52, 2.75, 0);
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff2cc, emissive: 0xffe9a0, emissiveIntensity: 1.6 });
+  for (const s of [-0.7, 0.7]) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 6), lampMat);
+    lamp.position.set(noseX + 0.5, 1.15, s);
+    train.add(lamp);
+  }
+  // roundel decals mid-carriage
+  const decal = new THREE.Sprite(new THREE.SpriteMaterial({ map: roundelTexture('') }));
+  decal.scale.set(0.9, 0.9, 1);
+  decal.position.set(0, 1.6, 1.4);
+  train.add(face, screen, blind, decal);
   return train;
 }
 
@@ -167,6 +209,29 @@ export class Tube {
     // benches
     const bench = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5, 0.7), new THREE.MeshStandardMaterial({ color: 0x5a3b28, roughness: 0.8 }));
     bench.position.set(0, 0.55, 4.6);
+    // bored-tunnel liner arching behind the track — reads as a real tube bore
+    const liner = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.6, 4.6, 64, 20, 1, true, Math.PI * 0.05, Math.PI * 0.9),
+      new THREE.MeshStandardMaterial({ color: 0x2c2f36, roughness: 1, side: THREE.BackSide }));
+    liner.rotation.z = Math.PI / 2;
+    liner.position.set(0, 1.2, -2.2);
+    g.add(liner);
+    // WAY OUT sign — the little things sell it
+    const wc = document.createElement('canvas');
+    wc.width = 256; wc.height = 64;
+    const wg = wc.getContext('2d');
+    wg.fillStyle = '#14161a'; wg.fillRect(0, 0, 256, 64);
+    wg.fillStyle = '#ffd23e';
+    wg.font = '800 34px Avenir Next, sans-serif';
+    wg.textAlign = 'center'; wg.textBaseline = 'middle';
+    wg.fillText('WAY OUT →', 128, 34);
+    const wayTex = new THREE.CanvasTexture(wc);
+    wayTex.colorSpace = THREE.SRGBColorSpace;
+    const way = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: wayTex }));
+    way.position.set(24, 3.4, 5.3);
+    way.rotation.y = Math.PI;
+    g.add(way);
+
     // strip lights (also serve as the moving tunnel streaks during the ride)
     this.streaks = [];
     for (let i = 0; i < 7; i++) {

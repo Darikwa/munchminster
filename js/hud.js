@@ -6,7 +6,13 @@ export class HUD {
     this.scoreEl = document.getElementById('score');
     this.livesEl = document.getElementById('lives');
     this.dayEl = document.getElementById('day');
+    this.clockEl = document.getElementById('clock');
+    this.energyFill = document.getElementById('energy-fill');
     this.missionEl = document.getElementById('mission-text');
+    this.dailyList = document.getElementById('daily-list');
+    this.lessonEl = document.getElementById('lesson');
+    this.lessonText = document.getElementById('lesson-text');
+    this._lessonTimer = null;
     this.promptEl = document.getElementById('prompt');
     this.pelletsEl = document.getElementById('pellets-left');
     this.streetEl = document.getElementById('street');
@@ -50,15 +56,36 @@ export class HUD {
 
   setMission(text) { this.missionEl.textContent = text; }
 
+  setDaily(daily) {
+    this.dailyList.innerHTML = daily.tasks.map(t => {
+      const done = daily.gs.dailyDone[t.id];
+      return `<div class="row${done ? ' done' : ''}"><span>${done ? '✓ ' : ''}${t.text}</span><span>${daily.progressText(t)}</span></div>`;
+    }).join('');
+  }
+
+  lesson(text, ms = 7000) {
+    this.lessonText.textContent = text;
+    this.lessonEl.style.display = 'block';
+    clearTimeout(this._lessonTimer);
+    this._lessonTimer = setTimeout(() => { this.lessonEl.style.display = 'none'; }, ms);
+  }
+
   prompt(html) {
     if (html) { this.promptEl.innerHTML = html; this.promptEl.style.display = 'block'; }
     else this.promptEl.style.display = 'none';
   }
 
   update(dt, state) {
-    const { money, day, lives, pellets, player, ghosts, extras } = state;
+    const { money, day, lives, pellets, player, ghosts, extras, clock, energy } = state;
     this.scoreEl.textContent = '£' + money.toFixed(2);
     this.dayEl.textContent = 'DAY ' + day;
+    if (clock) this.clockEl.textContent = clock;
+    if (energy !== undefined) {
+      this.energyFill.style.width = Math.max(0, Math.min(100, energy)) + '%';
+      this.energyFill.style.background = energy < 25
+        ? 'linear-gradient(90deg,#ff8a7a,#ffb46a)'
+        : 'linear-gradient(90deg,#7ee0a0,#ffd23e)';
+    }
     this.livesEl.textContent = '●'.repeat(Math.max(0, lives)) + '○'.repeat(Math.max(0, 3 - lives));
     this.pelletsEl.textContent = pellets.remaining + ' pellets left';
 
@@ -132,6 +159,11 @@ export class HUD {
         }
         c.lineWidth = 1;
       }
+    }
+    if (extras && extras.p2) {
+      c.fillStyle = '#7ee0ff';
+      c.strokeStyle = '#fff';
+      c.beginPath(); c.arc(this.toW(extras.p2.pos.x), this.toW(extras.p2.pos.z), 4, 0, 7); c.fill(); c.stroke();
     }
     c.fillStyle = '#ffd23e';
     c.strokeStyle = '#fff';

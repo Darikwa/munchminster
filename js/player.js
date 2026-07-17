@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { pointInPolygon } from './geo.js';
 
-const SKIN = 0xd9a066, HOODIE = 0xffc627, JEANS = 0x2c4a70, SHOE = 0xf2f2f2, HAIR = 0x2b2118;
+const SKIN = 0xd9a066, JEANS = 0x2c4a70, SHOE = 0xf2f2f2, HAIR = 0x2b2118;
 
 function limb(w, h, d, color, ox = 0, oy = 0, oz = 0) {
   const g = new THREE.Group();
@@ -18,9 +18,12 @@ function limb(w, h, d, color, ox = 0, oy = 0, oz = 0) {
 }
 
 export class Player {
-  constructor(world, spawn) {
+  constructor(world, spawn, opts = {}) {
     this.world = world;
     this.spawn = { ...spawn };
+    this.HOODIE = opts.hoodie || 0xffc627;   // player 2 gets their own colour
+    this.HOOD_TRIM = opts.trim || 0xe0a915;
+    this.energyMul = 1;                       // low energy slows you down
     this.pos = new THREE.Vector3(spawn.x, 0, spawn.z);
     this.vel = new THREE.Vector3();
     this.heading = 0;           // facing angle
@@ -52,11 +55,11 @@ export class Player {
     this.torso = new THREE.Group();
     this.torso.position.y = 0.12;
     this.pelvis.add(this.torso);
-    const chest = limb(0.48, 0.52, 0.3, HOODIE, 0, 0.28, 0);
+    const chest = limb(0.48, 0.52, 0.3, this.HOODIE, 0, 0.28, 0);
     this.torso.add(chest);
     this.chest = chest;
     // hood detail
-    const hood = limb(0.34, 0.12, 0.18, 0xe0a915, 0, 0.52, -0.1);
+    const hood = limb(0.34, 0.12, 0.18, this.HOOD_TRIM, 0, 0.52, -0.1);
     this.torso.add(hood);
 
     this.neck = new THREE.Group();
@@ -79,7 +82,7 @@ export class Player {
       const shoulder = new THREE.Group();
       shoulder.position.set(0.31 * side, 0.5, 0);
       this.torso.add(shoulder);
-      const upper = limb(0.14, 0.34, 0.15, HOODIE, 0, -0.17, 0);
+      const upper = limb(0.14, 0.34, 0.15, this.HOODIE, 0, -0.17, 0);
       shoulder.add(upper);
       const elbow = new THREE.Group();
       elbow.position.y = -0.34;
@@ -139,7 +142,7 @@ export class Player {
     // two honest gaits: a human walking pace, and a proper sprint you have to
     // wind up into — the difference is meant to be felt, not implied
     const WALK = 3.0, SPRINT = 9.8;
-    const wantSpeed = mag > 0 ? (input.sprint ? SPRINT : WALK) * (this.stumble > 0 ? 0.4 : 1) : 0;
+    const wantSpeed = mag > 0 ? (input.sprint ? SPRINT : WALK) * (this.stumble > 0 ? 0.4 : 1) * (this.energyMul || 1) : 0;
 
     if (this.state === 'climb') {
       this._updateClimb(dt, input, ix, iz);

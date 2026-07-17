@@ -124,7 +124,13 @@ export class Pellets {
     }
     this.crownMesh.instanceMatrix.needsUpdate = true;
 
+    this.eatFor(player, cb);
+  }
+
+  // eating pass for one runner (called for each active player)
+  eatFor(player, cb) {
     const px = player.pos.x, pz = player.pos.z, py = player.pos.y;
+    if (py < -3) return; // underground: the platform sits below pellet streets
     if (py < 2) {
       for (let i = 0; i < this.items.length; i++) {
         const p = this.items[i];
