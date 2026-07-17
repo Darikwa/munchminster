@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUNCHMINSTER — Pac-Man loose in Soho, London</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0e14; font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  #hud { position: fixed; inset: 0; pointer-events: none; color: #fff; user-select: none; }
+  .panel { background: rgba(10, 14, 22, .72); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; backdrop-filter: blur(6px); }
+  #topbar { position: absolute; top: 14px; left: 14px; padding: 10px 16px; display: flex; gap: 22px; align-items: baseline; }
+  #score { font-size: 26px; font-weight: 800; color: #ffd23e; letter-spacing: 1px; min-width: 90px; }
+  #lives { font-size: 20px; letter-spacing: 3px; }
+  #pellets-left { font-size: 13px; opacity: .85; }
+  #street { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 8px 22px; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #cfe0ff; }
+  #street b { color: #fff; }
+  #fright { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); padding: 8px 20px; font-size: 17px; font-weight: 700; color: #7ec8ff; display: none; }
+  #fright .bar { height: 6px; width: 220px; background: rgba(255,255,255,.15); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  #fright .fill { height: 100%; width: 100%; background: linear-gradient(90deg,#4fb2ff,#a8e6ff); border-radius: 3px; }
+  #minimap { position: absolute; right: 14px; top: 14px; width: 200px; height: 200px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(8,10,16,.8); }
+  #help { position: absolute; bottom: 14px; left: 14px; padding: 10px 14px; font-size: 12px; line-height: 1.75; color: #b9c4d8; }
+  #camlabel { position: absolute; bottom: 14px; right: 14px; padding: 8px 16px; font-size: 12px; letter-spacing: 2px; color: #ffd23e; }
+  #toast { position: absolute; top: 34%; left: 50%; transform: translate(-50%,-50%); font-size: 44px; font-weight: 900; color: #ffd23e; text-shadow: 0 4px 30px rgba(0,0,0,.8); opacity: 0; transition: opacity .3s; letter-spacing: 2px; text-align:center; }
+
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(10,16,30,.55), rgba(4,6,12,.92)); z-index: 10; }
+  #overlay .card { text-align: center; color: #fff; max-width: 640px; padding: 40px 50px; }
+  #overlay h1 { font-size: 64px; margin: 0 0 4px; font-weight: 900; letter-spacing: 4px; color: #ffd23e; text-shadow: 0 6px 40px rgba(255,210,62,.35); }
+  #overlay h2 { font-size: 15px; margin: 0 0 22px; font-weight: 500; letter-spacing: 4px; color: #9fb2d8; text-transform: uppercase; }
+  #overlay p { font-size: 15px; line-height: 1.8; color: #c9d4e8; }
+  #overlay .keys { font-size: 13px; color: #8fa0c0; line-height: 2; }
+  #overlay button { pointer-events: auto; margin-top: 26px; font-size: 18px; font-weight: 800; letter-spacing: 2px; padding: 14px 46px; border-radius: 999px; border: none; cursor: pointer; background: linear-gradient(180deg,#ffd23e,#f0a821); color: #241a02; box-shadow: 0 8px 30px rgba(255,210,62,.35); }
+  #overlay button:hover { transform: translateY(-2px); }
+  #loading { font-size: 14px; letter-spacing: 3px; color: #9fb2d8; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud">
+  <div id="topbar" class="panel">
+    <div id="score">0</div>
+    <div id="lives">●●●</div>
+    <div id="pellets-left"></div>
+  </div>
+  <div id="street" class="panel">SOHO, LONDON</div>
+  <div id="fright" class="panel">GHOSTS FRIGHTENED <span id="fright-t"></span><div class="bar"><div class="fill" id="fright-fill"></div></div></div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div id="help" class="panel">
+    WASD / arrows — move &nbsp;·&nbsp; SHIFT — sprint &nbsp;·&nbsp; SPACE — jump / climb buildings<br>
+    C — camera angle &nbsp;·&nbsp; drag mouse — look &nbsp;·&nbsp; scroll — zoom &nbsp;·&nbsp; M — sound
+  </div>
+  <div id="camlabel" class="panel">CHASE CAM</div>
+  <div id="toast"></div>
+</div>
+<div id="overlay">
+  <div class="card">
+    <h1>MUNCHMINSTER</h1>
+    <h2>Pac-Man loose on the real streets of Soho, London</h2>
+    <p id="overlay-body">
+      Every street is real — Dean Street, Greek Street, Carnaby, Chinatown.
+      Eat every pellet. Four ghosts are hunting you. Grab a glowing power orb
+      to turn them blue, then a timer starts: hunt them down before it runs out.
+      Climb the buildings — golden crowns wait on the rooftops. Mind the traffic.
+    </p>
+    <div class="keys" id="overlay-keys">Built from OpenStreetMap data — the actual road network of Soho</div>
+    <div id="loading">LOADING LONDON…</div>
+    <button id="startBtn" style="display:none">ENTER SOHO</button>
+  </div>
+</div>
+<script type="importmap">{ "imports": { "three": "./js/three.module.js" } }</script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+// HUD: score, lives, frightened timer, street name, toast messages
+// and a live minimap of real Soho with pellets, ghosts and the player.
+export class HUD {
+  constructor(world) {
+    this.world = world;
+    this.scoreEl = document.getElementById('score');
+    this.livesEl = document.getElementById('lives');
+    this.pelletsEl = document.getElementById('pellets-left');
+    this.streetEl = document.getElementById('street');
+    this.frightEl = document.getElementById('fright');
+    this.frightT = document.getElementById('fright-t');
+    this.frightFill = document.getElementById('fright-fill');
+    this.camEl = document.getElementById('camlabel');
+    this.toastEl = document.getElementById('toast');
+    this._toastTimer = null;
+    this._streetTimer = 0;
+
+    // pre-render the road map for the minimap
+    this.mapCanvas = document.getElementById('minimap');
+    this.mapCtx = this.mapCanvas.getContext('2d');
+    this.base = document.createElement('canvas');
+    this.base.width = this.base.height = 200;
+    const g = this.base.getContext('2d');
+    g.fillStyle = 'rgba(8,10,16,1)';
+    g.fillRect(0, 0, 200, 200);
+    this.mapScale = 200 / 760; // world is roughly ±380m
+    const s = this.mapScale, ox = 100, oz = 100;
+    g.strokeStyle = '#2c3648';
+    for (const r of world.data.roads) {
+      g.lineWidth = Math.max(1, r.w * s * 0.5);
+      g.beginPath();
+      r.p.forEach(([x, z], i) => { i ? g.lineTo(ox + x * s, oz + z * s) : g.moveTo(ox + x * s, oz + z * s); });
+      g.stroke();
+    }
+  }
+
+  toW(x) { return 100 + x * this.mapScale; }
+
+  toast(msg, ms = 1800) {
+    this.toastEl.textContent = msg;
+    this.toastEl.style.opacity = 1;
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => { this.toastEl.style.opacity = 0; }, ms);
+  }
+
+  setCam(label) { this.camEl.textContent = label; }
+
+  update(dt, state) {
+    const { score, lives, pellets, player, ghosts } = state;
+    this.scoreEl.textContent = score.toLocaleString();
+    this.livesEl.textContent = '●'.repeat(Math.max(0, lives)) + '○'.repeat(Math.max(0, 3 - lives));
+    this.pelletsEl.textContent = pellets.remaining + ' pellets left';
+
+    this._streetTimer -= dt;
+    if (this._streetTimer <= 0) {
+      this._streetTimer = 0.8;
+      const name = this.world.nearestStreetName(player.pos.x, player.pos.z);
+      this.streetEl.innerHTML = name ? `<b>${name.toUpperCase()}</b> · SOHO` : 'SOHO, LONDON';
+    }
+
+    if (ghosts.frightened > 0) {
+      this.frightEl.style.display = 'block';
+      this.frightT.textContent = Math.ceil(ghosts.frightened) + 's';
+      this.frightFill.style.width = (ghosts.frightened / ghosts.frightTotal * 100) + '%';
+    } else this.frightEl.style.display = 'none';
+
+    // minimap
+    const c = this.mapCtx;
+    c.clearRect(0, 0, 200, 200);
+    c.drawImage(this.base, 0, 0);
+    // pellets (sampled for speed)
+    c.fillStyle = '#c9a53e';
+    const items = pellets.items;
+    for (let i = 0; i < items.length; i += 3) {
+      const p = items[i];
+      if (p.eaten) continue;
+      c.fillRect(this.toW(p.x) - 0.5, this.toW(p.z) - 0.5, 1.5, 1.5);
+    }
+    c.fillStyle = '#7ee0ff';
+    for (const p of pellets.power) if (!p.eaten) { c.beginPath(); c.arc(this.toW(p.x), this.toW(p.z), 3, 0, 7); c.fill(); }
+    for (const g of ghosts.ghosts) {
+      c.fillStyle = g.dead ? '#8899aa' : ghosts.frightened > 0 ? '#3355ff' : '#' + g.def.color.toString(16).padStart(6, '0');
+      c.beginPath(); c.arc(this.toW(g.pos.x), this.toW(g.pos.z), 3, 0, 7); c.fill();
+    }
+    c.fillStyle = '#ffd23e';
+    c.strokeStyle = '#fff';
+    c.beginPath(); c.arc(this.toW(player.pos.x), this.toW(player.pos.z), 4, 0, 7); c.fill(); c.stroke();
+  }
+}
